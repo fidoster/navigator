@@ -13,3 +13,9 @@
 {% macro kbd_hint() -%}
 <span class="kbd-hint" title="Submit with Ctrl+Enter"><kbd>Ctrl</kbd><kbd>↵</kbd></span>
 {%- endmacro %}
+
+{# Help icon: a "?" that shows a short explanation on hover, keyboard focus or tap.
+   pos: "" (above), "right" (to the right, for the sidebar) or "end" (above, right-aligned). #}
+{% macro tip(text, pos="") -%}
+<span class="tip {{ pos }}" tabindex="0" role="button" aria-label="Help: {{ text }}"><span aria-hidden="true">?</span><span class="tip-box" role="tooltip" aria-hidden="true">{{ text }}</span></span>
+{%- endmacro %}

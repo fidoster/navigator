@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import eyebrow, kbd_hint %}
+{% from "_macros.html" import eyebrow, kbd_hint, tip %}
 {% block title %}Persona review{% endblock %}
 {% block body_class %}fit{% endblock %}
 {% block content %}
@@ -17,7 +17,7 @@
 <section class="card sticky fill-card">
   <form class="card-body" id="persona-form" novalidate>
     <label class="field grow">
-      <span class="field-label">AI-use instructions for students
+      <span class="field-label"><span>AI-use instructions for students{{ tip("The AI rules you plan to give students. You can send them here from Assignment check with one click.", "start") }}</span>
         <button type="button" class="link-btn" id="load-example">Use an example</button>
       </span>
       <textarea class="textarea tall" id="instructions" maxlength="6000"

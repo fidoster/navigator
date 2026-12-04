@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import eyebrow, keybar, kbd_hint %}
+{% from "_macros.html" import eyebrow, keybar, kbd_hint, tip %}
 {% block title %}Assignment check{% endblock %}
 {% block body_class %}fit{% endblock %}
 {% block content %}
@@ -17,11 +17,11 @@
   <section class="card sticky fill-card">
     <form class="card-body" id="analyze-form" novalidate>
       <label class="field">
-        <span class="field-label">Course <span class="opt">Optional</span></span>
+        <span class="field-label"><span>Course{{ tip("The course name gives the AI context, for example a design course or a nursing course. You can leave it empty.", "start") }}</span><span class="opt">Optional</span></span>
         <input class="input" name="course" id="course" maxlength="200" placeholder="e.g. Service Design Project">
       </label>
       <label class="field grow">
-        <span class="field-label">Assignment text
+        <span class="field-label"><span>Assignment text{{ tip("Paste the assignment exactly as students will see it. Numbered or bulleted sub-tasks give the most precise result, because each one gets its own colour.", "start") }}</span>
           <button type="button" class="link-btn" id="load-example">Use an example</button>
         </span>
         <textarea class="textarea tall" name="assignment" id="assignment" maxlength="12000"

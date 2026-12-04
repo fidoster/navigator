@@ -74,9 +74,10 @@
     }
   });
 
-  function metric(label, value, sub) {
+  function metric(label, value, sub, help) {
     return h("div", { class: "card metric" },
-      h("div", { class: "label", text: label }), h("div", { class: "value", text: value }), h("div", { class: "sub", text: sub }));
+      h("div", { class: "label" }, label, help ? tipEl(help, "start") : null),
+      h("div", { class: "value", text: value }), h("div", { class: "sub", text: sub }));
   }
 
   function render(r, label) {
@@ -85,11 +86,15 @@
     const finished = new Date(r.finished_at).toLocaleString();
 
     const tiles = h("div", { class: "metrics" },
-      metric("Accuracy", pct(m.accuracy), `${m.correct} of ${m.total} predictions match`),
+      metric("Accuracy", pct(m.accuracy), `${m.correct} of ${m.total} predictions match`,
+        "Share of all predictions that match the reference colour for the task."),
       metric("Consistency", m.consistency === null ? "–" : pct(m.consistency),
-        m.consistency === null ? "Run 3 times per case to measure" : `Cases with the same answer in all ${r.runs} runs`),
-      metric("Cases", String(r.cases.length), `${r.runs} run${r.runs > 1 ? "s" : ""} per case`),
-      metric("Avg. time per call", `${m.avg_seconds}s`, engineText));
+        m.consistency === null ? "Run 3 times per case to measure" : `Cases with the same answer in all ${r.runs} runs`,
+        "A language model can answer differently each time. This is the share of cases that got the same colour in all three runs."),
+      metric("Cases", String(r.cases.length), `${r.runs} run${r.runs > 1 ? "s" : ""} per case`,
+        "Realistic tasks from different study fields, four per colour, each with a reference colour written from the guidelines."),
+      metric("Avg. time per call", `${m.avg_seconds}s`, engineText,
+        "Average time for one classification request to the model."));
 
     const max = Math.max(1, ...KEYS.flatMap((e) => KEYS.map((p) => m.confusion[e][p])));
     const matrix = h("table", { class: "table matrix" },
@@ -130,9 +135,9 @@
       tiles,
       h("div", { class: "grid-2" },
         h("div", { class: "card" }, h("div", { class: "card-body" },
-          h("div", { class: "section-title" }, "Confusion matrix", h("span", { class: "hint", text: "Green = correct, red = confused" })), matrix)),
+          h("div", { class: "section-title" }, h("span", {}, "Confusion matrix", tipEl("Rows are the correct colours, columns are what the model chose. Numbers on the diagonal are correct; the rest are mix-ups.", "start")), h("span", { class: "hint", text: "Green = correct, red = confused" })), matrix)),
         h("div", { class: "card" }, h("div", { class: "card-body" },
-          h("div", { class: "section-title" }, "Recall per colour", h("span", { class: "hint", text: "Share of each colour found" })), recall))),
+          h("div", { class: "section-title" }, h("span", {}, "Recall per colour", tipEl("For each colour, the share of its cases that the model found. Low recall for red would mean prohibited uses slip through.", "start")), h("span", { class: "hint", text: "Share of each colour found" })), recall))),
       h("div", { class: "card", style: "margin-top:16px" }, h("div", { class: "card-body" },
         h("div", { class: "section-title" }, "All cases", h("span", { class: "hint", text: "Hover a task to see the model's reason" })), cases)));
   }

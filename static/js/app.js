@@ -155,3 +155,19 @@ document.addEventListener("keydown", (event) => {
     form.requestSubmit();
   }
 });
+
+// Help icon built in JS (same markup as the tip() template macro).
+function tipEl(text, pos = "") {
+  return h("span", { class: `tip ${pos}`, tabindex: "0", role: "button", "aria-label": `Help: ${text}` },
+    h("span", { "aria-hidden": "true", text: "?" }),
+    h("span", { class: "tip-box", role: "tooltip", "aria-hidden": "true", text }));
+}
+
+// On phones the menu scrolls sideways: bring the current page into view.
+(() => {
+  const nav = $(".nav");
+  const active = $(".nav a.active");
+  if (nav && active && nav.scrollWidth > nav.clientWidth) {
+    nav.scrollLeft = active.parentElement.offsetLeft - 16;
+  }
+})();
