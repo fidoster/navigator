@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}AI Use Navigator{% endblock %} · AI Use Navigator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2317181a'/%3E%3Ccircle cx='11' cy='11' r='4' fill='%233b6cf6'/%3E%3Ccircle cx='21' cy='11' r='4' fill='%23f0a020'/%3E%3Ccircle cx='11' cy='21' r='4' fill='%232fb463'/%3E%3Ccircle cx='21' cy='21' r='4' fill='%23e5484d'/%3E%3C/svg%3E">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('teacher') }}">
+      <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+      <span>
+        <span class="brand-name">AI Use Navigator</span><br>
+        <span class="brand-sub">University AI guidelines</span>
+      </span>
+    </a>
+
+    <nav class="nav" aria-label="Main">
+      <div class="nav-label">Tools</div>
+      <a href="{{ url_for('teacher') }}" class="{{ 'active' if active == 'teacher' }}">
+        <svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg>
+        Assignment check
+      </a>
+      <a href="{{ url_for('student') }}" class="{{ 'active' if active == 'student' }}">
+        <svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 9.5a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6.9v.2M12 14.5v.01"/></svg>
+        Can I use AI?
+      </a>
+      <a href="{{ url_for('personas') }}" class="{{ 'active' if active == 'personas' }}">
+        <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.6-3 2.8-5 5.5-5s4.9 2 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c2.4-.3 4.4 1.4 5 4.8"/></svg>
+        Persona review
+      </a>
+      <div class="nav-label">Quality</div>
+      <a href="{{ url_for('evaluation') }}" class="{{ 'active' if active == 'evaluation' }}">
+        <svg viewBox="0 0 24 24"><path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/></svg>
+        Evaluation
+      </a>
+      <a href="{{ url_for('about') }}" class="{{ 'active' if active == 'about' }}">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.01"/></svg>
+        How it works
+      </a>
+    </nav>
+
+    <div class="sidebar-foot">
+      {% if live %}
+      <div class="engine" title="Answers come from a live AI model">
+        <span class="dot"></span><span><strong>Live</strong> · {{ engine_label }}</span>
+      </div>
+      {% else %}
+      <div class="engine demo" title="Set DEEPSEEK_API_KEY or ANTHROPIC_API_KEY to use a live model">
+        <span class="dot"></span><span><strong>Demo mode</strong> · rule-based</span>
+      </div>
+      {% endif %}
+      <p class="foot-note">Personal data is removed before any text leaves this app.</p>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="container">
+      {% if needs_code %}
+      <form class="notice warn hidden" id="code-banner" style="margin-bottom:20px;align-items:center;gap:12px;flex-wrap:wrap">
+        <span>This demo uses a live AI model. Open the link you were given, or enter the access code.</span>
+        <input class="input" id="code-input" style="width:180px;height:32px;padding:4px 10px" placeholder="Access code" autocomplete="off">
+        <button class="btn btn-secondary" style="height:32px" type="submit">Save</button>
+      </form>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>window.CATEGORIES = {{ categories | tojson }}; window.ENGINE = {{ engine_label | tojson }}; window.LIVE = {{ live | tojson }};</script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% if needs_code %}<script>
+  (() => {
+    const banner = document.getElementById("code-banner");
+    if (!localStorage.getItem("nav.code")) banner.classList.remove("hidden");
+    banner.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const v = document.getElementById("code-input").value.trim();
+      if (v) { localStorage.setItem("nav.code", v); banner.classList.add("hidden"); toast("Access code saved"); }
+    });
+  })();
+</script>{% endif %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

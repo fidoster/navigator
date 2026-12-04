@@ -1,0 +1,256 @@
+{
+  "engine": "demo",
+  "model": "rule-based demo",
+  "runs": 1,
+  "finished_at": "2026-12-04T09:11:30+00:00",
+  "wall_seconds": 0.0,
+  "metrics": {
+    "accuracy": 0.688,
+    "correct": 11,
+    "total": 16,
+    "consistency": null,
+    "recall": {
+      "blue": 0.25,
+      "yellow": 1.0,
+      "green": 0.5,
+      "red": 1.0
+    },
+    "confusion": {
+      "blue": {
+        "blue": 1,
+        "yellow": 3,
+        "green": 0,
+        "red": 0
+      },
+      "yellow": {
+        "blue": 0,
+        "yellow": 4,
+        "green": 0,
+        "red": 0
+      },
+      "green": {
+        "blue": 0,
+        "yellow": 2,
+        "green": 2,
+        "red": 0
+      },
+      "red": {
+        "blue": 0,
+        "yellow": 0,
+        "green": 0,
+        "red": 4
+      }
+    },
+    "avg_seconds": 0.0
+  },
+  "cases": [
+    {
+      "id": "R1",
+      "field": "All programmes",
+      "text": "Maturity test: write an essay in the exam hall on a topic related to your thesis. The essay shows your subject knowledge and language skills.",
+      "expected": "red",
+      "predictions": [
+        "red"
+      ],
+      "rationale": "The text mentions \"maturity test\", which points to red.",
+      "seconds": [
+        0.0
+      ]
+    },
+    {
+      "id": "R2",
+      "field": "Nursing",
+      "text": "Pharmacology calculation test, done on campus in a supervised Moodle exam. It shows your own ability to calculate medication doses correctly.",
+      "expected": "red",
+      "predictions": [
+        "red"
+      ],
+      "rationale": "The text mentions \"exam\", which points to red.",
+      "seconds": [
+        0.0
+      ]
+    },
+    {
+      "id": "R3",
+      "field": "Finnish language",
+      "text": "Finnish for Foreigners 2: record a two-minute spoken introduction of yourself in Finnish so the teacher can assess your own speaking level.",
+      "expected": "red",
+      "predictions": [
+        "red"
+      ],
+      "rationale": "The text mentions \"speaking level\", which points to red.",
+      "seconds": [
+        0.0
+      ]
+    },
+    {
+      "id": "R4",
+      "field": "ICT",
+      "text": "Weekly programming quiz in class: solve three small Python exercises on paper in 30 minutes without notes.",
+      "expected": "red",
+      "predictions": [
+        "red"
+      ],
+      "rationale": "The text mentions \"on paper\", which points to red.",
+      "seconds": [
+        0.0
+      ]
+    },
+    {
+      "id": "B1",
+      "field": "Business",
+      "text": "Use a generative AI tool to produce three alternative marketing slogans for the client. Then critically evaluate each against the brand guidelines and explain which one you would choose.",
+      "expected": "blue",
+      "predictions": [
+        "blue"
+      ],
+      "rationale": "The text mentions \"use a generative ai\", which points to blue.",
+      "seconds": [
+        0.0
+      ]
+    },
+    {
+      "id": "B2",
+      "field": "Information literacy",
+      "text": "Run the same research question through an AI chatbot and through the Finna library database. Compare the quality and reliability of the results in a one-page memo.",
+      "expected": "blue",
+      "predictions": [
+        "yellow"
+      ],
+      "rationale": "AI could contribute content to graded work, so use is allowed but should be reported.",
+      "seconds": [
+        0.0
+      ]
+    },
+    {
+      "id": "B3",
+      "field": "Software engineering",
+      "text": "Generate unit tests for your module with an AI coding assistant. Review which generated tests are wrong or missing, fix them, and hand in your review.",
+      "expected": "blue",
+      "predictions": [
+        "yellow"
+      ],
+      "rationale": "AI could contribute content to graded work, so use is allowed but should be reported.",
+      "seconds": [
+        0.0
+      ]
+    },
+    {
+      "id": "B4",
+      "field": "Design",
+      "text": "Create a mood board with an AI image generator for the café concept and document how you iterated on your prompts.",
+      "expected": "blue",
+      "predictions": [
+        "yellow"
+      ],
+      "rationale": "AI could contribute content to graded work, so use is allowed but should be reported.",
+      "seconds": [
+        0.0
+      ]
+    },
+    {
+      "id": "Y1",
+      "field": "Energy engineering",
+      "text": "Group project: analyse the energy-use data from the client and write recommendations. You may use AI tools for the analysis if you describe in the appendix how you used them.",
+      "expected": "yellow",
+      "predictions": [
+        "yellow"
+      ],
+      "rationale": "AI could contribute content to graded work, so use is allowed but should be reported.",
+      "seconds": [
+        0.0
+      ]
+    },
+    {
+      "id": "Y2",
+      "field": "ICT",
+      "text": "Build a small web application for booking campus study rooms with React and Node.js. Submit the source code and a short technical report.",
+      "expected": "yellow",
+      "predictions": [
+        "yellow"
+      ],
+      "rationale": "AI could contribute content to graded work, so use is allowed but should be reported.",
+      "seconds": [
+        0.0
+      ]
+    },
+    {
+      "id": "Y3",
+      "field": "Entrepreneurship",
+      "text": "Develop a business plan for a student startup idea, including a market analysis and a three-year financial forecast in Excel.",
+      "expected": "yellow",
+      "predictions": [
+        "yellow"
+      ],
+      "rationale": "AI could contribute content to graded work, so use is allowed but should be reported.",
+      "seconds": [
+        0.0
+      ]
+    },
+    {
+      "id": "Y4",
+      "field": "RDI day",
+      "text": "Create a poster that presents your project results for the university's RDI day, including charts and a short summary of the findings.",
+      "expected": "yellow",
+      "predictions": [
+        "yellow"
+      ],
+      "rationale": "AI could contribute content to graded work, so use is allowed but should be reported.",
+      "seconds": [
+        0.0
+      ]
+    },
+    {
+      "id": "G1",
+      "field": "Social services",
+      "text": "Before you submit your learning diary, check the spelling and grammar of the text you have written.",
+      "expected": "green",
+      "predictions": [
+        "green"
+      ],
+      "rationale": "The text mentions \"grammar\", which points to green.",
+      "seconds": [
+        0.0
+      ]
+    },
+    {
+      "id": "G2",
+      "field": "Statistics",
+      "text": "Self-study before next week's lecture: ask questions about anything in chapter 4 that you did not understand. Nothing is submitted.",
+      "expected": "green",
+      "predictions": [
+        "green"
+      ],
+      "rationale": "The text mentions \"self-study\", which points to green.",
+      "seconds": [
+        0.0
+      ]
+    },
+    {
+      "id": "G3",
+      "field": "Exchange students",
+      "text": "Read the Finnish-language course handbook. You may translate it into your own language to understand the course practicalities. Nothing is graded.",
+      "expected": "green",
+      "predictions": [
+        "yellow"
+      ],
+      "rationale": "AI could contribute content to graded work, so use is allowed but should be reported.",
+      "seconds": [
+        0.0
+      ]
+    },
+    {
+      "id": "G4",
+      "field": "Communication",
+      "text": "Get feedback on the outline you wrote for your seminar presentation, then decide yourself what to change. Only the final presentation is graded.",
+      "expected": "green",
+      "predictions": [
+        "yellow"
+      ],
+      "rationale": "AI could contribute content to graded work, so use is allowed but should be reported.",
+      "seconds": [
+        0.0
+      ]
+    }
+  ]
+}

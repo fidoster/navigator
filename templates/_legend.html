@@ -1,0 +1,8 @@
+<div class="legend">
+  {% for key, c in categories.items() %}
+  <div class="legend-row">
+    <span><span class="chip {{ key }}"><span class="dot {{ key }}"></span>{{ c.label }}</span></span>
+    <p><strong style="color: var(--text); font-weight: 500;">{{ c.name }}.</strong> {{ c.meaning }}</p>
+  </div>
+  {% endfor %}
+</div>

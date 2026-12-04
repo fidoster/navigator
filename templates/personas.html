@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Persona review{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>Persona review</h1>
+    <p>Before students see your AI rules, four synthetic students read them. Find unclear wording and loopholes, and get suggested rewrites.</p>
+  </div>
+</header>
+
+<section class="card">
+  <form class="card-body" id="persona-form" novalidate>
+    <label class="field">
+      <span class="field-label">AI-use instructions for students
+        <button type="button" class="link-btn" id="load-example">Use an example</button>
+      </span>
+      <textarea class="textarea" id="instructions" maxlength="6000" style="min-height:140px"
+        placeholder="Paste the instructions students will read, or send them here from Assignment check."></textarea>
+      <span class="help" id="source-note">Personas are a design lens for finding problems early, not a replacement for asking real students.</span>
+    </label>
+    <div class="actions">
+      <button class="btn btn-primary" type="submit" id="persona-btn">Run review</button>
+    </div>
+    <div id="form-error" class="notice error hidden" role="alert" style="margin-top:14px"></div>
+  </form>
+</section>
+
+<div class="persona-grid" id="persona-grid" style="margin-top:16px">
+  {% for p in personas %}
+  <article class="card persona" data-id="{{ p.id }}">
+    <div class="card-body">
+      <div class="persona-head">
+        <span class="avatar">{{ p.initials }}</span>
+        <div>
+          <div class="persona-name">{{ p.name }}</div>
+          <div class="persona-lens">{{ p.lens }}</div>
+        </div>
+        <div class="score hidden" aria-label="Clarity score"></div>
+      </div>
+      <p class="persona-profile">{{ p.profile }}</p>
+      <div class="persona-out"></div>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+
+<section class="card hidden" id="synthesis" style="margin-top:16px">
+  <div class="card-body"></div>
+</section>
+
+<template id="example-text">AI use in this assignment:
+- Interviews and summary: You can use AI to help you plan interview questions. Write the summary yourself.
+- Prototype: AI tools are allowed.
+- Report: You may use AI for language checking. Do not let AI write the report.
+- Final reflection: written in class without AI.</template>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/personas.js') }}"></script>{% endblock %}

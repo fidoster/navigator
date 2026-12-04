@@ -1,0 +1,147 @@
+// Shared UI helpers. Model output is only ever inserted with textContent,
+// never as HTML, so nothing the model writes can run as code in the page.
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+function h(tag, props = {}, ...children) {
+  const el = document.createElement(tag);
+  for (const [key, value] of Object.entries(props || {})) {
+    if (value === null || value === undefined || value === false) continue;
+    if (key === "class") el.className = value;
+    else if (key === "text") el.textContent = value;
+    else if (key === "style") el.setAttribute("style", value);
+    else if (key.startsWith("on")) el.addEventListener(key.slice(2), value);
+    else el.setAttribute(key, value === true ? "" : value);
+  }
+  for (const child of children.flat()) {
+    if (child === null || child === undefined || child === false) continue;
+    el.append(child instanceof Node ? child : document.createTextNode(String(child)));
+  }
+  return el;
+}
+
+// Access code for shared live demos: a link like /?code=abc stores the code
+// in this browser and removes it from the address bar.
+(() => {
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get("code");
+  if (code) {
+    localStorage.setItem("nav.code", code);
+    params.delete("code");
+    const rest = params.toString();
+    history.replaceState(null, "", window.location.pathname + (rest ? `?${rest}` : ""));
+  }
+})();
+
+async function postJSON(url, body) {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Access-Code": localStorage.getItem("nav.code") || "" },
+    body: JSON.stringify(body || {}),
+  });
+  let data;
+  try { data = await res.json(); } catch { throw new Error("The server returned an unexpected response."); }
+  if (!res.ok) throw new Error(data.error || "Something went wrong. Please try again.");
+  return data;
+}
+
+async function getJSON(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("Could not load data from the server.");
+  return res.json();
+}
+
+function chip(cat, text) {
+  const c = window.CATEGORIES[cat];
+  return h("span", { class: `chip ${cat}` }, h("span", { class: `dot ${cat}` }),
+    text || (c ? c.label : "Unclear"));
+}
+
+function setBusy(btn, busy, label) {
+  if (busy) {
+    btn.dataset.label = btn.textContent;
+    btn.disabled = true;
+    btn.replaceChildren(h("span", { class: "spinner" }), label || "Working…");
+  } else {
+    btn.disabled = false;
+    btn.textContent = btn.dataset.label || btn.textContent;
+  }
+}
+
+function showError(el, message) {
+  if (!message) { el.classList.add("hidden"); el.textContent = ""; return; }
+  el.textContent = message;
+  el.classList.remove("hidden");
+}
+
+let toastTimer;
+function toast(message) {
+  const el = $("#toast");
+  el.textContent = message;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+}
+
+function copyButton(getText, label = "Copy") {
+  return h("button", {
+    type: "button", class: "btn btn-ghost",
+    onclick: async () => {
+      try { await navigator.clipboard.writeText(getText()); toast("Copied to clipboard"); }
+      catch { toast("Copy failed. Select the text manually."); }
+    },
+  }, label);
+}
+
+const ICON_SHIELD = '<svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>';
+
+function privacyNotice(findings) {
+  if (!findings || !findings.length) return null;
+  const parts = findings.map((f) => `${f.count} ${f.type}${f.count > 1 ? "s" : ""}`);
+  const el = h("div", { class: "notice privacy" });
+  el.innerHTML = ICON_SHIELD; // static icon only
+  el.append(h("span", {}, `Removed before analysis: ${parts.join(", ")}.`));
+  return el;
+}
+
+function metaLine(meta) {
+  if (!meta) return "";
+  if (meta.engine === "demo") return "Demo engine · rule-based";
+  return `${meta.model} · ${meta.seconds}s`;
+}
+
+function skeleton(label) {
+  return h("div", { class: "card skeleton" },
+    h("div", { class: "loading-label" }, h("span", { class: "pulse" }), label),
+    h("div", { class: "sk w60" }), h("div", { class: "sk w80" }), h("div", { class: "sk w40" }),
+    h("div", { class: "sk h40", style: "margin-top:20px" }), h("div", { class: "sk w80" }));
+}
+
+function bulletList(items, cls = "") {
+  if (!items || !items.length) return h("p", { class: "subtle", text: "None." });
+  return h("ul", { class: `list ${cls}` }, items.map((t) => h("li", { text: t })));
+}
+
+function segmented(container, onChange) {
+  const buttons = $$("button", container);
+  const api = {
+    value: (buttons.find((b) => b.getAttribute("aria-pressed") === "true") || buttons[0]).dataset.value,
+    set(value) {
+      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.value === value)));
+      api.value = value;
+      if (onChange) onChange(value);
+    },
+  };
+  buttons.forEach((b) => b.addEventListener("click", () => api.set(b.dataset.value)));
+  return api;
+}
+
+function thinkingLabel() {
+  return window.LIVE ? `Analysing with ${window.ENGINE}…` : "Analysing with the demo engine…";
+}
+
+// replaceChildren that skips null/false, so optional sections can be inline.
+function fill(el, ...children) {
+  el.replaceChildren(...children.flat().filter((c) => c !== null && c !== undefined && c !== false && c !== ""));
+}

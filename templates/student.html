@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Can I use AI?{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>Can I use AI for this?</h1>
+    <p>Describe the task and how you want to use AI. You get a clear answer based on the university's AI guidelines and, when needed, a disclosure statement you can copy.</p>
+  </div>
+</header>
+
+<div class="workspace">
+  <section class="card sticky">
+    <form class="card-body" id="check-form" novalidate>
+      <label class="field">
+        <span class="field-label">What is the task?</span>
+        <textarea class="textarea" id="task" maxlength="12000" placeholder="e.g. A 1,500-word report on my design decisions, with academic sources."></textarea>
+      </label>
+      <label class="field">
+        <span class="field-label">How do you want to use AI?</span>
+        <textarea class="textarea" id="use" maxlength="3000" style="min-height:96px" placeholder="e.g. Ask ChatGPT to suggest a structure for the report."></textarea>
+      </label>
+      <div class="field">
+        <span class="field-label">Colour set by your teacher <span class="opt">If you know it</span></span>
+        <div class="segmented" id="colour" role="group" aria-label="Course colour">
+          <button type="button" data-value="" aria-pressed="true">Not sure</button>
+          {% for key, c in categories.items() %}
+          <button type="button" data-value="{{ key }}" aria-pressed="false"><span class="dot {{ key }}"></span>{{ c.label }}</button>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" type="submit" id="check-btn">Check</button>
+      </div>
+      <div id="form-error" class="notice error hidden" role="alert" style="margin-top:14px"></div>
+    </form>
+  </section>
+
+  <section id="results" aria-live="polite">
+    <div class="card empty" id="empty-state">
+      <h3>Not sure where to start?</h3>
+      <p>Try one of these questions.</p>
+      <div class="examples-q">
+        <button type="button" data-task="My learning diary for the practical training course." data-use="Check the grammar and spelling of the text I wrote.">Can I check the grammar of my learning diary with AI?</button>
+        <button type="button" data-task="A 1,500-word report explaining my design decisions, with five academic sources." data-use="Let ChatGPT write the report and then I edit it a little." data-colour="yellow">Can AI write my report draft if the course is yellow?</button>
+        <button type="button" data-task="Maturity test essay written in the exam hall." data-use="Use a translator to check my sentences.">Can I use a translator in the maturity test?</button>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/student.js') }}"></script>{% endblock %}

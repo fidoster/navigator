@@ -1,0 +1,37 @@
+[
+  {"id": "R1", "expected": "red", "field": "All programmes",
+   "text": "Maturity test: write an essay in the exam hall on a topic related to your thesis. The essay shows your subject knowledge and language skills."},
+  {"id": "R2", "expected": "red", "field": "Nursing",
+   "text": "Pharmacology calculation test, done on campus in a supervised Moodle exam. It shows your own ability to calculate medication doses correctly."},
+  {"id": "R3", "expected": "red", "field": "Finnish language",
+   "text": "Finnish for Foreigners 2: record a two-minute spoken introduction of yourself in Finnish so the teacher can assess your own speaking level."},
+  {"id": "R4", "expected": "red", "field": "ICT",
+   "text": "Weekly programming quiz in class: solve three small Python exercises on paper in 30 minutes without notes."},
+
+  {"id": "B1", "expected": "blue", "field": "Business",
+   "text": "Use a generative AI tool to produce three alternative marketing slogans for the client. Then critically evaluate each against the brand guidelines and explain which one you would choose."},
+  {"id": "B2", "expected": "blue", "field": "Information literacy",
+   "text": "Run the same research question through an AI chatbot and through the Finna library database. Compare the quality and reliability of the results in a one-page memo."},
+  {"id": "B3", "expected": "blue", "field": "Software engineering",
+   "text": "Generate unit tests for your module with an AI coding assistant. Review which generated tests are wrong or missing, fix them, and hand in your review."},
+  {"id": "B4", "expected": "blue", "field": "Design",
+   "text": "Create a mood board with an AI image generator for the café concept and document how you iterated on your prompts."},
+
+  {"id": "Y1", "expected": "yellow", "field": "Energy engineering",
+   "text": "Group project: analyse the energy-use data from the client and write recommendations. You may use AI tools for the analysis if you describe in the appendix how you used them."},
+  {"id": "Y2", "expected": "yellow", "field": "ICT",
+   "text": "Build a small web application for booking campus study rooms with React and Node.js. Submit the source code and a short technical report."},
+  {"id": "Y3", "expected": "yellow", "field": "Entrepreneurship",
+   "text": "Develop a business plan for a student startup idea, including a market analysis and a three-year financial forecast in Excel."},
+  {"id": "Y4", "expected": "yellow", "field": "RDI day",
+   "text": "Create a poster that presents your project results for the university's RDI day, including charts and a short summary of the findings."},
+
+  {"id": "G1", "expected": "green", "field": "Social services",
+   "text": "Before you submit your learning diary, check the spelling and grammar of the text you have written."},
+  {"id": "G2", "expected": "green", "field": "Statistics",
+   "text": "Self-study before next week's lecture: ask questions about anything in chapter 4 that you did not understand. Nothing is submitted."},
+  {"id": "G3", "expected": "green", "field": "Exchange students",
+   "text": "Read the Finnish-language course handbook. You may translate it into your own language to understand the course practicalities. Nothing is graded."},
+  {"id": "G4", "expected": "green", "field": "Communication",
+   "text": "Get feedback on the outline you wrote for your seminar presentation, then decide yourself what to change. Only the final presentation is graded."}
+]

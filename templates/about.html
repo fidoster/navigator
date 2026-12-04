@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}How it works{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>How it works</h1>
+    <p>A working prototype that turns a university's published AI guidelines into tools for teachers and students.</p>
+  </div>
+</header>
+
+<div class="workspace" style="grid-template-columns: 1fr 340px;">
+  <article class="card"><div class="card-body prose">
+    <h2 style="margin-top:0">The problem</h2>
+    <p>Finnish universities of applied sciences use a traffic-light model for AI (based on Arene's recommendations), and each course can set its own rules. Teachers translate the policy into every assignment by hand, and students often ask the same question: can I use AI for this? Unclear instructions lead to accidental misconduct and uneven practice between courses.</p>
+
+    <h2>What the app does</h2>
+    <ol>
+      <li><strong>Assignment check</strong> proposes a colour for each sub-task, explains why, and writes student instructions in English and Finnish plus an AI-use declaration.</li>
+      <li><strong>Can I use AI?</strong> gives students a direct answer for their own task and intended use, and a disclosure statement when reporting is required.</li>
+      <li><strong>Persona review</strong> lets four synthetic students read the instructions to find confusing wording and loopholes before real students do.</li>
+      <li><strong>Evaluation</strong> measures how often the classifier picks the reference colour, and how consistent it is across repeated runs.</li>
+    </ol>
+
+    <h2>Pipeline</h2>
+    <ol>
+      <li>Input is validated and personal data (identity codes, emails, phone numbers, IBANs) is removed locally.</li>
+      <li>The policy text is placed in the system prompt, so every answer is grounded in the same rules.</li>
+      <li>The model returns JSON that is checked against a fixed schema. Colours are an enum, so a label outside the policy cannot reach the screen.</li>
+      <li>The interface renders the result as text only, never as raw HTML.</li>
+    </ol>
+
+    <h2>Limitations</h2>
+    <ul>
+      <li>The teacher decides. The app proposes and explains, it does not set course rules.</li>
+      <li>The reference labels in the evaluation set were written by the author and should be reviewed by teachers.</li>
+      <li>Names cannot be detected reliably, so users are asked not to paste them.</li>
+      <li>The policy summary is a paraphrase of the public guideline pages and must be updated when the guidelines change.</li>
+    </ul>
+  </div></article>
+
+  <aside class="stack">
+    <div class="card"><div class="card-body">
+      <div class="section-title">The four colours</div>
+      {% include "_legend.html" %}
+    </div></div>
+    <div class="card"><div class="card-body">
+      <div class="section-title">Policy source</div>
+      <p class="muted">{{ policy_note }}</p>
+      <p class="subtle" style="margin-top:10px">Independent prototype. Not an official university service.</p>
+    </div></div>
+    <div class="card"><div class="card-body">
+      <div class="section-title">Engine</div>
+      <p class="muted">{% if live %}Live: {{ engine_label }} ({{ 'DeepSeek API, JSON mode with schema validation' if provider == 'deepseek' else 'Claude API, structured output' }}).{% else %}Demo mode: rule-based engine. Set <code>DEEPSEEK_API_KEY</code> or <code>ANTHROPIC_API_KEY</code> and restart to use a live model.{% endif %}</p>
+    </div></div>
+  </aside>
+</div>
+{% endblock %}

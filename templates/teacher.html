@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Assignment check{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>Assignment check</h1>
+    <p>Paste an assignment. Get a colour for each sub-task under the university's AI traffic-light model, ready-to-paste student instructions in English and Finnish, and an AI-use declaration.</p>
+  </div>
+</header>
+
+<div class="workspace">
+  <section class="card sticky">
+    <form class="card-body" id="analyze-form" novalidate>
+      <label class="field">
+        <span class="field-label">Course <span class="opt">Optional</span></span>
+        <input class="input" name="course" id="course" maxlength="200" placeholder="e.g. Service Design Project">
+      </label>
+      <label class="field">
+        <span class="field-label">Assignment text
+          <button type="button" class="link-btn" id="load-example">Use an example</button>
+        </span>
+        <textarea class="textarea tall" name="assignment" id="assignment" maxlength="12000"
+          placeholder="Paste the assignment as students see it. Numbered sub-tasks give the best result."></textarea>
+        <span class="help">Do not paste student names. Emails, phone numbers and identity codes are removed automatically.</span>
+      </label>
+      <div class="actions">
+        <button class="btn btn-primary" type="submit" id="analyze-btn">Analyse assignment</button>
+        <span class="subtle" id="char-count">0 / 12000</span>
+      </div>
+      <div id="form-error" class="notice error hidden" role="alert" style="margin-top:14px"></div>
+    </form>
+  </section>
+
+  <section id="results" aria-live="polite">
+    <div class="card empty" id="empty-state">
+      <h3>Results appear here</h3>
+      <p>Each sub-task gets one of four colours. The teacher always makes the final decision.</p>
+      {% include "_legend.html" %}
+    </div>
+  </section>
+</div>
+
+<template id="example-text">{{ example }}</template>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/teacher.js') }}"></script>{% endblock %}

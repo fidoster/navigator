@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Evaluation{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>Evaluation</h1>
+    <p>How often does the classifier choose the reference colour? {{ case_count }} realistic tasks from different study fields, each with a reference label written from the guidelines.</p>
+  </div>
+  <div class="actions" style="margin:0">
+    <div class="segmented" id="runs" role="group" aria-label="Runs per case">
+      <button type="button" data-value="1" aria-pressed="true">1 run</button>
+      <button type="button" data-value="3" aria-pressed="false">3 runs · consistency</button>
+    </div>
+    <button class="btn btn-primary" id="run-btn" type="button">Run evaluation</button>
+  </div>
+</header>
+
+<div id="progress-wrap" class="card hidden" style="margin-bottom:16px">
+  <div class="card-body">
+    <div class="loading-label"><span class="pulse"></span><span id="progress-text">Running…</span></div>
+    <div class="progress"><span id="progress-bar"></span></div>
+  </div>
+</div>
+<div id="eval-error" class="notice error hidden" role="alert" style="margin-bottom:16px"></div>
+<div id="eval-notice" class="notice warn hidden" style="margin-bottom:16px"></div>
+
+<div id="eval-body">
+  <div class="card empty"><h3>No results yet</h3><p>Run the evaluation to see accuracy, a confusion matrix and every case.</p></div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/evaluation.js') }}"></script>{% endblock %}
