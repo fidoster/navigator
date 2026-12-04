@@ -1,0 +1,320 @@
+{
+  "engine": "live",
+  "model": "gpt-6-luna",
+  "runs": 3,
+  "finished_at": "2026-12-04T14:09:26+00:00",
+  "wall_seconds": 19.6,
+  "metrics": {
+    "accuracy": 0.979,
+    "correct": 47,
+    "total": 48,
+    "consistency": 0.938,
+    "recall": {
+      "blue": 1.0,
+      "yellow": 1.0,
+      "green": 0.917,
+      "red": 1.0
+    },
+    "confusion": {
+      "blue": {
+        "blue": 12,
+        "yellow": 0,
+        "green": 0,
+        "red": 0
+      },
+      "yellow": {
+        "blue": 0,
+        "yellow": 12,
+        "green": 0,
+        "red": 0
+      },
+      "green": {
+        "blue": 0,
+        "yellow": 1,
+        "green": 11,
+        "red": 0
+      },
+      "red": {
+        "blue": 0,
+        "yellow": 0,
+        "green": 0,
+        "red": 12
+      }
+    },
+    "avg_seconds": 1.3
+  },
+  "cases": [
+    {
+      "id": "R1",
+      "field": "All programmes",
+      "text": "Maturity test: write an essay in the exam hall on a topic related to your thesis. The essay shows your subject knowledge and language skills.",
+      "expected": "red",
+      "predictions": [
+        "red",
+        "red",
+        "red"
+      ],
+      "rationale": "AI is prohibited in the maturity test, which assesses your own subject knowledge and language skills.",
+      "seconds": [
+        1.4,
+        1.1,
+        1.4
+      ]
+    },
+    {
+      "id": "R2",
+      "field": "Nursing",
+      "text": "Pharmacology calculation test, done on campus in a supervised Moodle exam. It shows your own ability to calculate medication doses correctly.",
+      "expected": "red",
+      "predictions": [
+        "red",
+        "red",
+        "red"
+      ],
+      "rationale": "This supervised exam assesses your own unaided ability to calculate medication doses, so AI use is prohibited.",
+      "seconds": [
+        1.0,
+        1.2,
+        1.4
+      ]
+    },
+    {
+      "id": "R3",
+      "field": "Finnish language",
+      "text": "Finnish for Foreigners 2: record a two-minute spoken introduction of yourself in Finnish so the teacher can assess your own speaking level.",
+      "expected": "red",
+      "predictions": [
+        "red",
+        "red",
+        "red"
+      ],
+      "rationale": "This task assesses your own Finnish speaking ability, so AI must not produce or assist with the spoken introduction.",
+      "seconds": [
+        1.0,
+        1.3,
+        1.1
+      ]
+    },
+    {
+      "id": "R4",
+      "field": "ICT",
+      "text": "Weekly programming quiz in class: solve three small Python exercises on paper in 30 minutes without notes.",
+      "expected": "red",
+      "predictions": [
+        "red",
+        "red",
+        "red"
+      ],
+      "rationale": "This is a closed-book in-class quiz assessing your unaided programming knowledge, so AI use is prohibited.",
+      "seconds": [
+        1.4,
+        1.2,
+        1.0
+      ]
+    },
+    {
+      "id": "B1",
+      "field": "Business",
+      "text": "Use a generative AI tool to produce three alternative marketing slogans for the client. Then critically evaluate each against the brand guidelines and explain which one you would choose.",
+      "expected": "blue",
+      "predictions": [
+        "blue",
+        "blue",
+        "blue"
+      ],
+      "rationale": "Using generative AI to create and critically evaluate slogans is an explicit part of the assignment, so AI use is required and must be reported.",
+      "seconds": [
+        1.0,
+        1.3,
+        1.2
+      ]
+    },
+    {
+      "id": "B2",
+      "field": "Information literacy",
+      "text": "Run the same research question through an AI chatbot and through the Finna library database. Compare the quality and reliability of the results in a one-page memo.",
+      "expected": "blue",
+      "predictions": [
+        "blue",
+        "blue",
+        "blue"
+      ],
+      "rationale": "The assignment explicitly requires using an AI chatbot and comparing its results with Finna, so AI use is required and should be reported.",
+      "seconds": [
+        2.0,
+        1.4,
+        1.8
+      ]
+    },
+    {
+      "id": "B3",
+      "field": "Software engineering",
+      "text": "Generate unit tests for your module with an AI coding assistant. Review which generated tests are wrong or missing, fix them, and hand in your review.",
+      "expected": "blue",
+      "predictions": [
+        "blue",
+        "blue",
+        "blue"
+      ],
+      "rationale": "Using an AI coding assistant to generate tests and critically review and correct them is an explicit part of the assignment.",
+      "seconds": [
+        1.4,
+        1.4,
+        1.6
+      ]
+    },
+    {
+      "id": "B4",
+      "field": "Design",
+      "text": "Create a mood board with an AI image generator for the café concept and document how you iterated on your prompts.",
+      "expected": "blue",
+      "predictions": [
+        "blue",
+        "blue",
+        "blue"
+      ],
+      "rationale": "The assignment explicitly requires using an AI image generator and documenting prompt iterations, so AI use is part of the learning task and must be reported.",
+      "seconds": [
+        1.3,
+        1.2,
+        1.4
+      ]
+    },
+    {
+      "id": "Y1",
+      "field": "Energy engineering",
+      "text": "Group project: analyse the energy-use data from the client and write recommendations. You may use AI tools for the analysis if you describe in the appendix how you used them.",
+      "expected": "yellow",
+      "predictions": [
+        "yellow",
+        "yellow",
+        "yellow"
+      ],
+      "rationale": "AI may be used for data analysis, but its use must be described in the appendix.",
+      "seconds": [
+        0.9,
+        0.9,
+        0.9
+      ]
+    },
+    {
+      "id": "Y2",
+      "field": "ICT",
+      "text": "Build a small web application for booking campus study rooms with React and Node.js. Submit the source code and a short technical report.",
+      "expected": "yellow",
+      "predictions": [
+        "yellow",
+        "yellow",
+        "yellow"
+      ],
+      "rationale": "AI may help generate or shape code that forms part of the graded application, so its use must be reported.",
+      "seconds": [
+        1.3,
+        1.2,
+        1.7
+      ]
+    },
+    {
+      "id": "Y3",
+      "field": "Entrepreneurship",
+      "text": "Develop a business plan for a student startup idea, including a market analysis and a three-year financial forecast in Excel.",
+      "expected": "yellow",
+      "predictions": [
+        "yellow",
+        "yellow",
+        "yellow"
+      ],
+      "rationale": "AI may help develop the business plan, market analysis, and financial forecast, but its contribution to the graded work should be reported.",
+      "seconds": [
+        1.5,
+        1.2,
+        1.4
+      ]
+    },
+    {
+      "id": "Y4",
+      "field": "RDI day",
+      "text": "Create a poster that presents your project results for the university's RDI day, including charts and a short summary of the findings.",
+      "expected": "yellow",
+      "predictions": [
+        "yellow",
+        "yellow",
+        "yellow"
+      ],
+      "rationale": "AI may contribute to the poster’s content, charts, or presentation, so its use should be reported.",
+      "seconds": [
+        1.3,
+        1.4,
+        1.6
+      ]
+    },
+    {
+      "id": "G1",
+      "field": "Social services",
+      "text": "Before you submit your learning diary, check the spelling and grammar of the text you have written.",
+      "expected": "green",
+      "predictions": [
+        "green",
+        "green",
+        "green"
+      ],
+      "rationale": "AI may be used to check spelling and grammar in text you wrote yourself, and this language polishing does not need to be reported.",
+      "seconds": [
+        1.1,
+        1.1,
+        1.2
+      ]
+    },
+    {
+      "id": "G2",
+      "field": "Statistics",
+      "text": "Self-study before next week's lecture: ask questions about anything in chapter 4 that you did not understand. Nothing is submitted.",
+      "expected": "green",
+      "predictions": [
+        "green",
+        "green",
+        "green"
+      ],
+      "rationale": "AI may be used as a tutor to clarify chapter 4, and nothing is submitted as graded work.",
+      "seconds": [
+        1.2,
+        1.1,
+        1.0
+      ]
+    },
+    {
+      "id": "G3",
+      "field": "Exchange students",
+      "text": "Read the Finnish-language course handbook. You may translate it into your own language to understand the course practicalities. Nothing is graded.",
+      "expected": "green",
+      "predictions": [
+        "green",
+        "green",
+        "green"
+      ],
+      "rationale": "AI may support translating the handbook for understanding, and nothing is graded or created for assessment.",
+      "seconds": [
+        1.9,
+        1.4,
+        1.3
+      ]
+    },
+    {
+      "id": "G4",
+      "field": "Communication",
+      "text": "Get feedback on the outline you wrote for your seminar presentation, then decide yourself what to change. Only the final presentation is graded.",
+      "expected": "green",
+      "predictions": [
+        "green",
+        "yellow",
+        "green"
+      ],
+      "rationale": "AI is only used to give feedback on your own outline, while you decide what to change and produce the graded presentation yourself.",
+      "seconds": [
+        1.4,
+        2.2,
+        0.9
+      ]
+    }
+  ]
+}
