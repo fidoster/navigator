@@ -143,7 +143,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 .workspace { display: grid; grid-template-columns: minmax(340px, 440px) 1fr; gap: 24px; align-items: start; }
 .workspace > .sticky, .persona-layout > .sticky { position: sticky; top: 24px; }
-.fill-card { min-height: calc(100vh - 290px); display: flex; flex-direction: column; }
+.fill-card { display: flex; flex-direction: column; }
 .fill-card > form { flex: 1; display: flex; flex-direction: column; }
 .field.grow { flex: 1; display: flex; flex-direction: column; }
 .field.grow .textarea { flex: 1; }
@@ -247,7 +247,7 @@ kbd { font-family: var(--font); font-size: 11px; min-width: 20px; height: 20px; 
 .empty p { color: var(--muted); max-width: 420px; margin: 0 auto; }
 .empty .legend { text-align: left; max-width: 440px; margin: 26px auto 0; }
 
-.preview { min-height: calc(100vh - 290px); display: flex; flex-direction: column; padding: 26px; overflow: hidden; }
+.preview { min-height: 520px; display: flex; flex-direction: column; padding: 26px; overflow: hidden; }
 .preview-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
 .kicker { font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--subtle); margin-bottom: 6px; }
 .preview-head h3 { font-size: 19px; letter-spacing: -0.02em; line-height: 1.3; max-width: 460px; }
@@ -444,6 +444,46 @@ kbd { font-family: var(--font); font-size: 11px; min-width: 20px; height: 20px; 
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
 .hidden { display: none !important; }
+
+/* Fit to screen ------------------------------------------------------------
+   While a tool page shows its starting state, the page is exactly one screen
+   tall: the form and the preview share the height below the header, and the
+   preview's example list is clipped under its fade. Once results appear the
+   page scrolls normally. */
+@media (min-width: 1181px) {
+  .fit:has(#empty-state) .main,
+  .fit:has(#synthesis.hidden) .main { height: 100vh; display: flex; flex-direction: column; padding-top: 30px; padding-bottom: 26px; }
+  .fit:has(#empty-state) .container,
+  .fit:has(#synthesis.hidden) .container { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; }
+  .fit .workspace:has(#empty-state),
+  .fit .persona-layout:has(#synthesis.hidden) { flex: 1; min-height: 0; }
+  .fit .workspace:has(#empty-state) > .fill-card,
+  .fit .persona-layout:has(#synthesis.hidden) > .fill-card { align-self: stretch; }
+  .fit #results:has(#empty-state) { align-self: stretch; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+  .fit .preview { flex: 1; min-height: 0; }
+  .fit .preview .mock { flex: 1 1 auto; min-height: 120px; overflow: hidden; }
+  .fit:has(#empty-state) .field.grow .textarea,
+  .fit:has(#synthesis.hidden) .field.grow .textarea { min-height: 90px; }
+}
+@media (min-width: 1181px) and (max-height: 880px) {
+  .fit .eyebrow { display: none; }
+  .fit .page-head { margin-bottom: 20px; }
+  .fit .page-head h1 { font-size: 28px; }
+  .fit .page-head p { font-size: 14.5px; margin-top: 6px; }
+  .fit .preview { padding: 22px; }
+  .fit .outcomes { display: flex; flex-wrap: wrap; gap: 8px; }
+  .fit .outcomes .kicker { width: 100%; }
+  .fit .outcome { display: contents; }
+  .fit .outcome p { display: none; }
+  .fit .examples-q button { padding-top: 11px; padding-bottom: 11px; }
+}
+@media (min-width: 1181px) and (max-height: 780px) {
+  .fit .features { display: none; }
+  .fit .preview-head p { display: none; }
+  .fit .card-body { padding: 18px; }
+  .fit .persona-profile { margin-top: 8px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .fit .persona-out:empty::before { margin-top: 10px; padding: 8px 11px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
