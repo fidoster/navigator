@@ -12,8 +12,33 @@
 </head>
 {% from "_macros.html" import tip %}
 <body class="{% block body_class %}{% endblock %}">
+{% set pages = {
+  "teacher": ("For teachers", "Assignment check"),
+  "personas": ("For teachers", "Persona review"),
+  "student": ("For students", "Can I use AI?"),
+  "evaluation": ("About the app", "Evaluation"),
+  "about": ("About the app", "How it works"),
+} %}
+{% set here = pages.get(active, ("", "")) %}
+<header class="topbar">
+  <button class="menu-btn" type="button" id="menu-btn" aria-controls="sidebar" aria-expanded="false" aria-label="Open menu">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <a class="topbar-brand" href="{{ url_for('teacher') }}">
+    <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+    <span class="topbar-title">
+      <span class="brand-name">AI Use Navigator</span>
+      {% if here[1] %}<span class="topbar-page">{{ here[0] }} · {{ here[1] }}</span>{% endif %}
+    </span>
+  </a>
+  <span class="topbar-engine {{ 'demo' if not live }}" title="{{ 'Live model: ' ~ engine_label if live else 'Demo mode: rule-based engine' }}"><span class="dot"></span>{{ 'Live' if live else 'Demo' }}</span>
+</header>
+<div class="backdrop" id="backdrop" hidden></div>
 <div class="shell">
-  <aside class="sidebar">
+  <aside class="sidebar" id="sidebar" aria-label="Navigation">
+    <button class="drawer-close" type="button" id="drawer-close" aria-label="Close menu">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
     <a class="brand" href="{{ url_for('teacher') }}">
       <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
       <span>

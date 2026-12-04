@@ -163,11 +163,26 @@ function tipEl(text, pos = "") {
     h("span", { class: "tip-box", role: "tooltip", "aria-hidden": "true", text }));
 }
 
-// On phones the menu scrolls sideways: bring the current page into view.
+// Small screens: the sidebar becomes a drawer opened from the top bar.
 (() => {
-  const nav = $(".nav");
-  const active = $(".nav a.active");
-  if (nav && active && nav.scrollWidth > nav.clientWidth) {
-    nav.scrollLeft = active.parentElement.offsetLeft - 16;
-  }
+  const btn = $("#menu-btn");
+  const sidebar = $("#sidebar");
+  const backdrop = $("#backdrop");
+  const close = $("#drawer-close");
+  if (!btn || !sidebar) return;
+  const setOpen = (open) => {
+    document.body.classList.toggle("nav-open", open);
+    btn.setAttribute("aria-expanded", String(open));
+    backdrop.hidden = !open;
+    if (open) (sidebar.querySelector(".nav a.active") || sidebar.querySelector(".nav a")).focus();
+    else if (document.activeElement && sidebar.contains(document.activeElement)) btn.focus();
+  };
+  btn.addEventListener("click", () => setOpen(true));
+  close.addEventListener("click", () => setOpen(false));
+  backdrop.addEventListener("click", () => setOpen(false));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && document.body.classList.contains("nav-open")) setOpen(false);
+  });
+  // Leaving drawer mode (rotating a tablet, resizing a window) closes it.
+  window.matchMedia("(min-width: 1024px)").addEventListener("change", (e) => { if (e.matches) setOpen(false); });
 })();
