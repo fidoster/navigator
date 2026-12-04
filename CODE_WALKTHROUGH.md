@@ -13,7 +13,7 @@ A file-by-file guide for reviewers, and for interview questions about the code.
 | `llm.py` | `provider()` picks DeepSeek, OpenAI, Anthropic or demo from the environment. `DeepSeekJSON`, `OpenAIJSON` and `ClaudeJSON` each have `generate()`, which returns `(data, meta)`. | DeepSeek and OpenAI share `_ChatJSON` (call, local schema check, one retry). OpenAI: Structured Outputs with `strict` schema, `max_completion_tokens`, `reasoning_effort` low by default, falls back to JSON mode if the schema is rejected. DeepSeek: OpenAI-compatible client, JSON mode, schema in the system prompt, one retry when the answer fails the check, 402 mapped to "out of credit". Claude: `output_config` with `effort` and a `json_schema` format, server-side refusal fallback with a plain-call fallback for accounts without the beta, `stop_reason` checks. Both map SDK errors to a plain `LLMError` message. |
 | `validate.py` | `validate(data, schema)` returns a list of problems. | Covers the subset of JSON Schema the app uses (objects, arrays, enums, strings, integers). Every answer passes through it, whichever provider wrote it. |
 | `services.py` | `Navigator` class with one method per feature. | Each method: validate, redact, call the live or demo engine, return `{result, meta, privacy}`. Raises `InputError` for bad input. |
-| `demo.py` | Rule-based engine used without an API key. | Returns the same JSON shapes as the model. Also the baseline in the evaluation (69% on the current set). |
+| `demo.py` | Rule-based engine used without an API key. | Returns the same JSON shapes as the model. Also the baseline in the evaluation (69% on the current set, against 98% for `gpt-6-luna`). |
 | `personas.py` | The four synthetic students. | Each persona has a "lens" (time pressure, low AI experience, loophole seeking, translation) chosen to surface a different kind of problem. |
 | `i18n.py` | English and Finnish interface text, Finnish colour names and personas, and the example texts. | English wording is the key, so a missing entry falls back to English. `FI_JS` is the part sent to the browser as `window.I18N`. `tests/test_i18n.py` checks that every `_()` call in the templates and every `t()` call in the scripts has a Finnish entry. |
 | `evaluation.py` | Loads cases and published results, scores predictions, and `run_blocking()` for the command line. | `build_result()` takes reference labels from the server's case file, so a client cannot inflate the score. Computes accuracy, confusion matrix, recall per colour, average latency and consistency over repeated runs. |
@@ -41,13 +41,14 @@ A file-by-file guide for reviewers, and for interview questions about the code.
 
 - `test_privacy.py`: each identifier type, both identity-code century formats, and a check that dates and word counts are left alone.
 - `test_app.py`: every page renders; each API returns the expected shape in demo mode; bad input gets HTTP 400; complete-work requests are refused; personas come back in a fixed order; the evaluation runs case by case and reports 16 cases; the summary ignores labels sent by the client; live calls need the access code and stop at the rate limit.
-- `test_llm.py`: provider selection, the schema checker, and the DeepSeek client's retry and error paths with a fake API (no network).
+- `test_llm.py`: provider selection, the schema checker, the DeepSeek client's retry and error paths, and the OpenAI client's structured-output parameters, refusal handling and JSON-mode fallback, all with a fake API (no network).
+- `test_i18n.py`: every template and script string has a Finnish entry, Finnish is the default, the language switch only redirects locally, and the API answers and errors come back in Finnish.
 
 Run them with `pytest`. They need no API key.
 
 ## Likely interview questions
 
-**Why a schema for every answer?** The UI needs fields such as `category` and `allowed_examples`. Claude's structured output returns JSON in that exact shape. DeepSeek's JSON mode only promises valid JSON, so the app checks the shape itself and asks once more if it is wrong. Either way the UI never sees an invalid colour.
+**Why a schema for every answer?** The UI needs fields such as `category` and `allowed_examples`. Claude's and OpenAI's structured output return JSON in that exact shape. DeepSeek's JSON mode only promises valid JSON, so the app checks the shape itself and asks once more if it is wrong. Either way the UI never sees an invalid colour.
 
 **Why no admin panel?** The app keeps no accounts or submissions. Settings are environment variables, and cost is capped by the access code, the rate limit and the provider's prepaid balance.
 

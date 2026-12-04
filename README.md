@@ -4,7 +4,9 @@ A Flask app that turns a university's published AI guidelines into a working too
 
 Many Finnish universities of applied sciences follow Arene's traffic-light model for AI use: blue (required, report it), yellow (allowed, report it), green (allowed, no report) and red (prohibited). Each course can set its own rules, so every teacher has to apply the model to every assignment by hand, and students keep asking the same question: can I use AI for this? AI Use Navigator answers that question for both sides and measures how reliable its answers are.
 
-![Assignment check](screenshots/01-assignment-check.png)
+![Assignment check: one colour per sub-task, with the reason and the guideline basis](screenshots/en-02-assignment-check-result.png)
+
+Live demo: https://ai-use-navigator.vercel.app (Finnish by default, [English version](https://ai-use-navigator.vercel.app/?lang=en)).
 
 ## Features
 
@@ -17,8 +19,17 @@ Many Finnish universities of applied sciences follow Arene's traffic-light model
 
 | | |
 |---|---|
-| ![Student check](screenshots/02-student-check.png) | ![Persona review](screenshots/03-persona-review.png) |
-| ![Evaluation](screenshots/04-evaluation.png) | ![How it works](screenshots/05-how-it-works.png) |
+| ![Can I use AI? A red verdict in Finnish](screenshots/fi-03-student-check.png) | ![Persona review in English](screenshots/en-04-persona-review.png) |
+| ![Evaluation in Finnish: 98% accuracy](screenshots/fi-05-evaluation.png) | ![How it works](screenshots/en-06-how-it-works.png) |
+
+Every screen also works on a phone:
+
+<p>
+  <img src="screenshots/fi-phone-student-check.png" alt="Student check on a phone, in Finnish" width="260">
+  <img src="screenshots/en-phone-assignment-check.png" alt="Assignment check on a phone, in English" width="260">
+</p>
+
+`screenshots/` holds all six screens in both languages (`en-…` and `fi-…`).
 
 ## Quick start
 
@@ -40,7 +51,8 @@ Other commands:
 ```bash
 pytest                                   # 55 tests, no key needed, no network calls
 python scripts/run_eval.py --runs 3      # evaluation from the command line, saves the results
-python scripts/take_screenshots.py       # regenerate the screenshots (app must be running)
+python scripts/take_screenshots.py       # regenerate the screenshots in English and Finnish
+                                         # (app must be running; --url points it at a deployment)
 ```
 
 ## English and Finnish
@@ -82,7 +94,7 @@ The app stores no accounts, submissions or settings, so there is nothing to admi
 
 1. **Access code.** AI calls need the code from the shared link.
 2. **Rate limit.** 120 AI calls per visitor per 10 minutes (`NAVIGATOR_RATE_LIMIT`). Each serverless instance counts on its own, so this stops runaway scripts; the prepaid balance below is the hard cap.
-3. **Prepaid balance.** DeepSeek accounts are prepaid. When the balance runs out, the API answers 402 and the app shows "The AI service account has run out of credit." Top up a small amount and that is the most the demo can ever cost.
+3. **Prepaid balance.** DeepSeek and OpenAI API accounts run on prepaid credit. When it runs out, the app shows "The AI service account has run out of credit." Top up a small amount and keep auto-recharge off, and that is the most the demo can ever cost.
 
 To change the code or the provider, edit the variable in Vercel and redeploy.
 
@@ -90,9 +102,9 @@ To change the code or the provider, edit the variable in Vercel and redeploy.
 
 ```
 browser ──► Flask route ──► access code + rate limit ──► validate input ──► privacy filter
-                                                                               │
-             UI renders text ◄── JSON ◄── schema check ◄── DeepSeek / Claude ◄─┤
-                                                                               └─► demo engine (no key)
+                                                                                   │
+        UI renders text ◄── JSON ◄── schema check ◄── DeepSeek / OpenAI / Claude ◄─┤
+                                                                                   └─► demo engine (no key)
 ```
 
 1. **Policy as data.** `navigator/policy.py` holds a close paraphrase of the guidelines. Every prompt embeds the same text, so the teacher view, the student view and the evaluation all apply one set of rules.
@@ -107,9 +119,14 @@ More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). A file-by-file guide:
 
 The evaluation set (`data/eval_cases.json`) has four cases per colour, drawn from nursing, ICT, business, design, language studies and other fields. Some cases state the rule outright ("without notes"), others only imply it through the learning goal ("so the teacher can assess your own speaking level").
 
-The rule-based demo engine scores 69% on this set and is the baseline. It misses the implicit cases, which is where a language model should do better. With three runs per case the dashboard also reports how often the model gives the same answer every time.
+| Engine | Accuracy | Same answer in all 3 runs | Time per call |
+|---|---|---|---|
+| Rule-based demo engine (baseline) | 69% | n/a | under 0.01 s |
+| `gpt-6-luna`, low reasoning effort | 98% (47 of 48) | 94% (15 of 16 cases) | 1.3 s |
 
-To publish a model's score, run `python scripts/run_eval.py --runs 3` with the key set locally. It writes `data/eval_results_deepseek.json` (or `_anthropic`); commit that file and the deployed page shows the run when it opens. Visitors with the access code can start a fresh run in the browser.
+The demo engine misses the implicit cases. `gpt-6-luna` labelled every case correctly at least twice out of three; its one miss was case G4 (green), which it called yellow in one run. The published run is in `data/eval_results_openai.json`.
+
+To publish a new score, run `python scripts/run_eval.py --runs 3` with a key set locally, or `python scripts/run_eval.py --runs 3 --url https://your-app.vercel.app` to classify through a deployed app so the key never leaves Vercel. Either way the script writes `data/eval_results_<provider>.json`; commit that file and the deployed page shows the run when it opens. Visitors with the access code can start a fresh run in the browser.
 
 The reference labels were written by the author from the guidelines. They are a starting point and should be reviewed by teachers before the numbers are used for any decision.
 
