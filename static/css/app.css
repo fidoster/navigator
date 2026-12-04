@@ -186,7 +186,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .hero-side { display: flex; align-items: center; gap: 10px; flex: none; flex-wrap: wrap; justify-content: flex-end; }
 .avatar-stack { display: flex; }
 .avatar-stack .avatar { width: 38px; height: 38px; border-radius: 50%; font-size: 12px; box-shadow: 0 0 0 3px var(--surface); }
-.avatar-stack .avatar + .avatar { margin-left: -9px; }
+.avatar-stack .avatar + .avatar { margin-left: -4px; }
 .avatar-stack .avatar:nth-child(2) { background: linear-gradient(135deg, #5b5f68, #2a2c31); }
 .avatar-stack .avatar:nth-child(3) { background: linear-gradient(135deg, #24262b, #000); }
 .avatar-stack .avatar:nth-child(4) { background: linear-gradient(135deg, #767a83, #3f4248); }

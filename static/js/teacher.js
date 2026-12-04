@@ -1,4 +1,9 @@
 (() => {
+  // The number column already counts sub-tasks and the chip shows the colour,
+  // so drop a leading "1." and a trailing "- yellow" the model may add.
+  const cleanTitle = (title) => String(title || "")
+    .replace(/^\s*\d+\s*[.)]\s*/, "")
+    .replace(/\s*[-–—:]\s*(blue|yellow|green|red|sininen|keltainen|vihreä|punainen)\s*$/i, "");
   const form = $("#analyze-form");
   const textarea = $("#assignment");
   const course = $("#course");
@@ -61,7 +66,7 @@
         h("span", { class: `stripe ${t.category}` }),
         h("div", {},
           h("div", { class: "task-top" },
-            h("div", { class: "task-title" }, h("span", { class: "task-num", text: String(i + 1).padStart(2, "0") }), t.title),
+            h("div", { class: "task-title" }, h("span", { class: "task-num", text: String(i + 1).padStart(2, "0") }), cleanTitle(t.title)),
             chip(t.category, `${window.CATEGORIES[t.category].label} · ${window.CATEGORIES[t.category].name}`)),
           t.description && t.description !== t.title ? h("p", { class: "task-desc", text: t.description }) : null,
           h("p", { class: "task-why", text: t.rationale }),

@@ -150,8 +150,11 @@ def test_openai_refusal_is_reported(monkeypatch):
 
 
 def test_openai_falls_back_to_json_mode_when_schema_is_rejected(monkeypatch):
-    import httpx
     import openai
+    try:
+        import httpx2 as httpx  # newer openai releases depend on httpx2
+    except ImportError:
+        import httpx
 
     good = json.dumps({"category": "green", "rationale": "Grammar."})
     client, _ = _openai(monkeypatch, [])

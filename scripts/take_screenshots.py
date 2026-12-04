@@ -1,10 +1,10 @@
-"""Capture the README screenshots from a running app.
+"""Capture the README screenshots from a running app, in English and Finnish.
 
-Start the app first (python app.py), run the evaluation once, then:
+    python scripts/take_screenshots.py [--url http://127.0.0.1:5000] [--lang en fi]
 
-    python scripts/take_screenshots.py [--url http://127.0.0.1:5000]
-
-Live model calls can take up to a minute, so waits are generous.
+Each page is captured at 1440x900 (2x) the way a visitor sees it, plus two
+phone captures at 390x844. With a live model the answers take a few seconds,
+so waits are generous. Files go to screenshots/<lang>-<nn>-<page>.png.
 """
 
 import argparse
@@ -14,22 +14,75 @@ from playwright.sync_api import sync_playwright
 
 OUT = Path(__file__).resolve().parent.parent / "screenshots"
 TIMEOUT = 180_000
+DESKTOP = {"width": 1440, "height": 900}
+PHONE = {"width": 390, "height": 844}
+HANDOFF = {"en": "Review these instructions with personas", "fi": "Testaa nämä ohjeet persoonilla"}
 
 
-def shoot(page, name):
-    """Full-page capture: grow the viewport to the page height first, so the
-    sticky sidebar spans the whole image instead of floating mid-page."""
-    page.wait_for_timeout(600)
-    height = page.evaluate("document.documentElement.scrollHeight")
-    page.set_viewport_size({"width": 1440, "height": max(900, height)})
-    page.wait_for_timeout(200)
-    page.screenshot(path=OUT / name)
-    page.set_viewport_size({"width": 1440, "height": 900})
+def settle(page, ms=900, focus=None):
+    """Let entrance animations finish, then scroll to the top or to `focus`."""
+    page.wait_for_timeout(ms)
+    if focus:
+        page.locator(focus).first.evaluate(
+            "el => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 70)")
+    else:
+        page.evaluate("window.scrollTo(0, 0)")
+    page.wait_for_timeout(250)
+
+
+def capture(browser, base, lang):
+    ctx = browser.new_context(viewport=DESKTOP, device_scale_factor=2)
+    page = ctx.new_page()
+    page.goto(f"{base}/lang/{lang}?next=/teacher")
+    shot = lambda n, name: page.screenshot(path=OUT / f"{lang}-{n:02d}-{name}.png")
+
+    settle(page)
+    shot(1, "assignment-check-start")
+
+    page.click("#run-example")
+    page.wait_for_selector(".task", timeout=TIMEOUT)
+    settle(page)
+    shot(2, "assignment-check-result")
+
+    page.get_by_text(HANDOFF[lang]).click()
+    page.wait_for_url("**/personas")
+    page.click("#persona-btn")
+    page.wait_for_selector("#synthesis:not(.hidden)", timeout=TIMEOUT)
+    settle(page)
+    shot(4, "persona-review")
+
+    page.goto(f"{base}/student")
+    page.click(".examples-q button:nth-child(2)")
+    page.wait_for_selector(".verdict", timeout=TIMEOUT)
+    settle(page)
+    shot(3, "student-check")
+
+    page.goto(f"{base}/evaluation")
+    page.wait_for_selector(".metrics", timeout=30_000)
+    settle(page, 1200)
+    shot(5, "evaluation")
+
+    page.goto(f"{base}/about")
+    settle(page)
+    shot(6, "how-it-works")
+    ctx.close()
+
+
+def capture_phone(browser, base, lang, path, name, action=None, focus=None):
+    ctx = browser.new_context(viewport=PHONE, device_scale_factor=3, is_mobile=True, has_touch=True)
+    page = ctx.new_page()
+    page.goto(f"{base}/lang/{lang}?next={path}")
+    if action:
+        action(page)
+    settle(page, focus=focus)
+    page.screenshot(path=OUT / f"{lang}-phone-{name}.png")
+    ctx.close()
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--url", default="http://127.0.0.1:5000")
+    parser.add_argument("--lang", nargs="+", default=["en", "fi"], choices=["en", "fi"])
     args = parser.parse_args()
     base = args.url.rstrip("/")
     OUT.mkdir(exist_ok=True)
@@ -40,37 +93,15 @@ def main():
         except Exception:
             # No Playwright browser downloaded: use the Edge that ships with Windows.
             browser = p.chromium.launch(channel="msedge")
-        page = browser.new_page(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
+        for lang in args.lang:
+            capture(browser, base, lang)
 
-        # 1. Teacher: analyse the built-in example assignment.
-        page.goto(f"{base}/teacher")
-        page.click("#load-example")
-        page.click("#analyze-btn")
-        page.wait_for_selector(".task", timeout=TIMEOUT)
-        shoot(page, "01-assignment-check.png")
+        def ask(page):
+            page.click(".examples-q button:nth-child(3)")
+            page.wait_for_selector(".verdict", timeout=TIMEOUT)
 
-        # 2. Hand the generated instructions to the persona review.
-        page.get_by_text("Review these instructions with personas").click()
-        page.wait_for_url("**/personas")
-        page.click("#persona-btn")
-        page.wait_for_selector("#synthesis:not(.hidden)", timeout=TIMEOUT)
-        shoot(page, "03-persona-review.png")
-
-        # 3. Student: the "can AI write my draft" example.
-        page.goto(f"{base}/student")
-        page.get_by_text("Can AI write my report draft").click()
-        page.wait_for_selector(".verdict", timeout=TIMEOUT)
-        shoot(page, "02-student-check.png")
-
-        # 4. Evaluation dashboard (shows the last saved run).
-        page.goto(f"{base}/evaluation")
-        page.wait_for_selector(".metrics", timeout=30_000)
-        shoot(page, "04-evaluation.png")
-
-        # 5. How it works.
-        page.goto(f"{base}/about")
-        shoot(page, "05-how-it-works.png")
-
+        capture_phone(browser, base, "fi", "/student", "student-check", ask, focus=".verdict")
+        capture_phone(browser, base, "en", "/teacher", "assignment-check")
         browser.close()
     print(f"Saved screenshots to {OUT}")
 
