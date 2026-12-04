@@ -1,26 +1,26 @@
 {% extends "base.html" %}
 {% from "_macros.html" import eyebrow %}
-{% block title %}Evaluation{% endblock %}
+{% block title %}{{ _("Evaluation") }}{% endblock %}
 {% block content %}
 <header class="page-head hero">
   <div class="hero-text">
-    {{ eyebrow("Quality") }}
-    <h1>Evaluation</h1>
-    <p>How often does the classifier choose the reference colour? {{ case_count }} tasks from different study fields, each with a reference label.</p>
-    <div class="hero-tags"><span class="tag">Accuracy</span><span class="tag">Confusion matrix</span><span class="tag">Consistency across runs</span></div>
+    {{ eyebrow(_("Quality")) }}
+    <h1>{{ _("Evaluation") }}</h1>
+    <p>{{ _("How often does the classifier choose the reference colour? {n} tasks from different study fields, each with a reference label.", n=case_count) }}{% if lang != "en" %} {{ _("The test tasks are in English.") }}{% endif %}</p>
+    <div class="hero-tags"><span class="tag">{{ _("Accuracy") }}</span><span class="tag">{{ _("Confusion matrix") }}</span><span class="tag">{{ _("Consistency across runs") }}</span></div>
   </div>
   <div class="hero-side">
-    <div class="segmented" id="runs" role="group" aria-label="Runs per case">
-      <button type="button" data-value="1" aria-pressed="true">1 run</button>
-      <button type="button" data-value="3" aria-pressed="false">3 runs · consistency</button>
+    <div class="segmented" id="runs" role="group" aria-label="{{ _('Runs per case') }}">
+      <button type="button" data-value="1" aria-pressed="true">{{ _("1 run") }}</button>
+      <button type="button" data-value="3" aria-pressed="false">{{ _("3 runs · consistency") }}</button>
     </div>
-    <button class="btn btn-primary" id="run-btn" type="button">Run evaluation</button>
+    <button class="btn btn-primary" id="run-btn" type="button">{{ _("Run evaluation") }}</button>
   </div>
 </header>
 
 <div id="progress-wrap" class="card hidden" style="margin-bottom:16px">
   <div class="card-body">
-    <div class="loading-label"><span class="pulse"></span><span id="progress-text">Running…</span></div>
+    <div class="loading-label"><span class="pulse"></span><span id="progress-text">{{ _("Running…") }}</span></div>
     <div class="progress"><span id="progress-bar"></span></div>
   </div>
 </div>
@@ -28,7 +28,7 @@
 <div id="eval-notice" class="notice warn hidden" style="margin-bottom:16px"></div>
 
 <div id="eval-body">
-  <div class="card empty"><h3>No results yet</h3><p>Run the evaluation to see accuracy, a confusion matrix and every case.</p></div>
+  <div class="card empty"><h3>{{ _("No results yet") }}</h3><p>{{ _("Run the evaluation to see accuracy, a confusion matrix and every case.") }}</p></div>
 </div>
 {% endblock %}
 {% block scripts %}<script src="{{ url_for('static', filename='js/evaluation.js') }}"></script>{% endblock %}

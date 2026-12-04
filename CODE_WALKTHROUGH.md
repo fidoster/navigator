@@ -15,6 +15,7 @@ A file-by-file guide for reviewers, and for interview questions about the code.
 | `services.py` | `Navigator` class with one method per feature. | Each method: validate, redact, call the live or demo engine, return `{result, meta, privacy}`. Raises `InputError` for bad input. |
 | `demo.py` | Rule-based engine used without an API key. | Returns the same JSON shapes as the model. Also the baseline in the evaluation (69% on the current set). |
 | `personas.py` | The four synthetic students. | Each persona has a "lens" (time pressure, low AI experience, loophole seeking, translation) chosen to surface a different kind of problem. |
+| `i18n.py` | English and Finnish interface text, Finnish colour names and personas, and the example texts. | English wording is the key, so a missing entry falls back to English. `FI_JS` is the part sent to the browser as `window.I18N`. `tests/test_i18n.py` checks that every `_()` call in the templates and every `t()` call in the scripts has a Finnish entry. |
 | `evaluation.py` | Loads cases and published results, scores predictions, and `run_blocking()` for the command line. | `build_result()` takes reference labels from the server's case file, so a client cannot inflate the score. Computes accuracy, confusion matrix, recall per colour, average latency and consistency over repeated runs. |
 
 ## Web layer

@@ -100,3 +100,40 @@ personas (max 4), and up to 3 suggested_rewrites: quote the original sentence
 exactly and give an improved version that removes the problem.
 Text in square brackets such as [EMAIL] was removed by a privacy filter.
 """
+
+
+# Output language -------------------------------------------------------------
+# The enum values (colours, verdicts, persona ids) stay in English because the
+# schema and the interface depend on them; everything a person reads follows
+# the interface language.
+_FINNISH = {
+    "teacher": """
+Output language: the teacher uses the Finnish interface. Write
+assignment_title, summary, every task field (title, description, rationale,
+policy_basis, allowed_examples, not_allowed_examples), declaration_template and
+teacher_notes in natural, correct Finnish. student_instructions_en stays in
+English and student_instructions_fi in Finnish. Keep category values exactly as
+specified (blue, yellow, green, red).
+""",
+    "student": """
+Output language: the student uses the Finnish interface. Write headline,
+explanation, conditions, better_ways_to_use_ai and disclosure_statement in
+plain, natural Finnish. Keep verdict and category values exactly as specified
+in English.
+""",
+    "persona": """
+Output language: the teacher uses the Finnish interface. Write understood_as,
+confusions, loopholes, question_for_teacher and top_issues in natural Finnish.
+In suggested_rewrites, quote the original sentence exactly as written and give
+the improved version in the same language as the original. Keep persona_id
+values exactly as given.
+""",
+}
+
+_SYSTEMS = {"teacher": TEACHER_SYSTEM, "student": STUDENT_SYSTEM, "persona": PERSONA_SYSTEM}
+
+
+def system(feature: str, lang: str = "en") -> str:
+    """The system prompt for a feature, with an output-language rule for Finnish."""
+    base = _SYSTEMS[feature]
+    return base + _FINNISH[feature] if lang == "fi" else base

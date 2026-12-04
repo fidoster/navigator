@@ -1,32 +1,32 @@
 {% extends "base.html" %}
 {% from "_macros.html" import eyebrow, kbd_hint, tip %}
-{% block title %}Persona review{% endblock %}
+{% block title %}{{ _("Persona review") }}{% endblock %}
 {% block body_class %}fit{% endblock %}
 {% block content %}
 <header class="page-head hero">
   <div class="hero-text">
-    {{ eyebrow("For teachers · before you publish") }}
-    <h1>Persona review</h1>
-    <p>Four synthetic students read your AI rules before real students do.</p>
-    <div class="hero-tags"><span class="tag">Unclear wording</span><span class="tag">Loopholes</span><span class="tag">Suggested rewrites</span></div>
+    {{ eyebrow(_("For teachers · before you publish")) }}
+    <h1>{{ _("Persona review") }}</h1>
+    <p>{{ _("Four synthetic students read your AI rules before real students do.") }}</p>
+    <div class="hero-tags"><span class="tag">{{ _("Unclear wording") }}</span><span class="tag">{{ _("Loopholes") }}</span><span class="tag">{{ _("Suggested rewrites") }}</span></div>
   </div>
-  <div class="hero-side"><div class="avatar-stack" aria-hidden="true"><span class="avatar">AM</span><span class="avatar">JK</span><span class="avatar">LE</span><span class="avatar">MA</span></div><span class="subtle">Four synthetic students</span></div>
+  <div class="hero-side"><div class="avatar-stack" aria-hidden="true">{% for p in personas %}<span class="avatar">{{ p.initials }}</span>{% endfor %}</div><span class="subtle">{{ _("Four synthetic students") }}</span></div>
 </header>
 
 <div class="persona-layout">
 <section class="card sticky fill-card">
   <form class="card-body" id="persona-form" novalidate>
     <label class="field grow">
-      <span class="field-label"><span>AI-use instructions for students{{ tip("The AI rules you plan to give students. You can send them here from Assignment check with one click.", "start") }}</span>
-        <button type="button" class="link-btn" id="load-example">Use an example</button>
+      <span class="field-label"><span>{{ _("AI-use instructions for students") }}{{ tip(_("The AI rules you plan to give students. You can send them here from Assignment check with one click."), "start") }}</span>
+        <button type="button" class="link-btn" id="load-example">{{ _("Use an example") }}</button>
       </span>
       <textarea class="textarea tall" id="instructions" maxlength="6000"
-        placeholder="Paste the instructions students will read, or send them here from Assignment check."></textarea>
-      <span class="help" id="source-note">Personas are a design lens for finding problems early, not a replacement for asking real students.</span>
+        placeholder="{{ _('Paste the instructions students will read, or send them here from Assignment check.') }}"></textarea>
+      <span class="help" id="source-note">{{ _("Personas are a design lens for finding problems early, not a replacement for asking real students.") }}</span>
     </label>
     <div class="form-foot">
       <div class="actions">
-        <button class="btn btn-primary" type="submit" id="persona-btn">Run review</button>
+        <button class="btn btn-primary" type="submit" id="persona-btn">{{ _("Run review") }}</button>
         {{ kbd_hint() }}
       </div>
       <div id="form-error" class="notice error hidden" role="alert" style="margin-top:14px"></div>
@@ -45,10 +45,10 @@
           <div class="persona-name">{{ p.name }}</div>
           <div class="persona-lens">{{ p.lens }}</div>
         </div>
-        <div class="score hidden" aria-label="Clarity score"></div>
+        <div class="score hidden" aria-label="{{ _('Clarity score') }}"></div>
       </div>
       <p class="persona-profile">{{ p.profile }}</p>
-      <div class="persona-out"></div>
+      <div class="persona-out" data-empty="{{ _('Waiting for instructions to read') }}"></div>
     </div>
   </article>
   {% endfor %}
@@ -60,10 +60,6 @@
 </div>
 </div>
 
-<template id="example-text">AI use in this assignment:
-- Interviews and summary: You can use AI to help you plan interview questions. Write the summary yourself.
-- Prototype: AI tools are allowed.
-- Report: You may use AI for language checking. Do not let AI write the report.
-- Final reflection: written in class without AI.</template>
+<template id="example-text">{{ example }}</template>
 {% endblock %}
 {% block scripts %}<script src="{{ url_for('static', filename='js/personas.js') }}"></script>{% endblock %}

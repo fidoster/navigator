@@ -1,6 +1,14 @@
 // Shared UI helpers. Model output is only ever inserted with textContent,
 // never as HTML, so nothing the model writes can run as code in the page.
 
+// Interface text: English is the source; window.I18N maps it to the chosen
+// language (filled by the server). Placeholders look like {name}.
+function t(text, vars) {
+  let out = (window.I18N && window.I18N[text]) || text;
+  if (vars) out = out.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
+  return out;
+}
+
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
@@ -37,32 +45,32 @@ function h(tag, props = {}, ...children) {
 async function postJSON(url, body) {
   const res = await fetch(url, {
     method: "POST",
-    headers: { "Content-Type": "application/json", "X-Access-Code": localStorage.getItem("nav.code") || "" },
+    headers: { "Content-Type": "application/json", "X-Access-Code": localStorage.getItem("nav.code") || "", "X-Lang": window.LANG || "en" },
     body: JSON.stringify(body || {}),
   });
   let data;
-  try { data = await res.json(); } catch { throw new Error("The server returned an unexpected response."); }
-  if (!res.ok) throw new Error(data.error || "Something went wrong. Please try again.");
+  try { data = await res.json(); } catch { throw new Error(t("The server returned an unexpected response.")); }
+  if (!res.ok) throw new Error(data.error || t("Something went wrong. Please try again."));
   return data;
 }
 
 async function getJSON(url) {
   const res = await fetch(url);
-  if (!res.ok) throw new Error("Could not load data from the server.");
+  if (!res.ok) throw new Error(t("Could not load data from the server."));
   return res.json();
 }
 
 function chip(cat, text) {
   const c = window.CATEGORIES[cat];
   return h("span", { class: `chip ${cat}` }, h("span", { class: `dot ${cat}` }),
-    text || (c ? c.label : "Unclear"));
+    text || (c ? c.label : t("Unclear")));
 }
 
 function setBusy(btn, busy, label) {
   if (busy) {
     btn.dataset.label = btn.textContent;
     btn.disabled = true;
-    btn.replaceChildren(h("span", { class: "spinner" }), label || "Working…");
+    btn.replaceChildren(h("span", { class: "spinner" }), label || t("Working…"));
   } else {
     btn.disabled = false;
     btn.textContent = btn.dataset.label || btn.textContent;
@@ -84,12 +92,12 @@ function toast(message) {
   toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
 }
 
-function copyButton(getText, label = "Copy") {
+function copyButton(getText, label = t("Copy")) {
   return h("button", {
     type: "button", class: "btn btn-ghost",
     onclick: async () => {
-      try { await navigator.clipboard.writeText(getText()); toast("Copied to clipboard"); }
-      catch { toast("Copy failed. Select the text manually."); }
+      try { await navigator.clipboard.writeText(getText()); toast(t("Copied to clipboard")); }
+      catch { toast(t("Copy failed. Select the text manually.")); }
     },
   }, label);
 }
@@ -98,16 +106,23 @@ const ICON_SHIELD = '<svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7
 
 function privacyNotice(findings) {
   if (!findings || !findings.length) return null;
-  const parts = findings.map((f) => `${f.count} ${f.type}${f.count > 1 ? "s" : ""}`);
+  const forms = {
+    "identity code": ["identity code", "identity codes"], IBAN: ["IBAN", "IBANs"],
+    "email address": ["email address", "email addresses"], "phone number": ["phone number", "phone numbers"],
+  };
+  const parts = findings.map((f) => {
+    const [one, many] = forms[f.type] || [f.type, f.type];
+    return `${f.count} ${t(f.count > 1 ? many : one)}`;
+  });
   const el = h("div", { class: "notice privacy" });
   el.innerHTML = ICON_SHIELD; // static icon only
-  el.append(h("span", {}, `Removed before analysis: ${parts.join(", ")}.`));
+  el.append(h("span", {}, t("Removed before analysis: {items}.", { items: parts.join(", ") })));
   return el;
 }
 
 function metaLine(meta) {
   if (!meta) return "";
-  if (meta.engine === "demo") return "Demo engine · rule-based";
+  if (meta.engine === "demo") return t("Demo engine · rule-based");
   return `${meta.model} · ${meta.seconds}s`;
 }
 
@@ -119,7 +134,7 @@ function skeleton(label) {
 }
 
 function bulletList(items, cls = "") {
-  if (!items || !items.length) return h("p", { class: "subtle", text: "None." });
+  if (!items || !items.length) return h("p", { class: "subtle", text: t("None.") });
   return h("ul", { class: `list ${cls}` }, items.map((t) => h("li", { text: t })));
 }
 
@@ -138,7 +153,7 @@ function segmented(container, onChange) {
 }
 
 function thinkingLabel() {
-  return window.LIVE ? `Analysing with ${window.ENGINE}…` : "Analysing with the demo engine…";
+  return window.LIVE ? t("Analysing with {model}…", { model: window.ENGINE }) : t("Analysing with the demo engine…");
 }
 
 // replaceChildren that skips null/false, so optional sections can be inline.
@@ -158,7 +173,7 @@ document.addEventListener("keydown", (event) => {
 
 // Help icon built in JS (same markup as the tip() template macro).
 function tipEl(text, pos = "") {
-  return h("span", { class: `tip ${pos}`, tabindex: "0", role: "button", "aria-label": `Help: ${text}` },
+  return h("span", { class: `tip ${pos}`, tabindex: "0", role: "button", "aria-label": `${t("Help")}: ${text}` },
     h("span", { "aria-hidden": "true", text: "?" }),
     h("span", { class: "tip-box", role: "tooltip", "aria-hidden": "true", text }));
 }

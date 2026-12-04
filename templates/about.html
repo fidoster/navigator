@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 {% from "_macros.html" import eyebrow %}
-{% block title %}How it works{% endblock %}
+{% block title %}{{ _("How it works") }}{% endblock %}
 {% block content %}
 <header class="page-head hero">
   <div class="hero-text">
-    {{ eyebrow("About this prototype") }}
-    <h1>How it works</h1>
-    <p>A working prototype that turns a university's published AI guidelines into tools for teachers and students.</p>
-    <div class="hero-tags"><span class="tag">Flask</span><span class="tag">DeepSeek or Claude</span><span class="tag">Schema-checked JSON</span><span class="tag">Privacy filter</span></div>
+    {{ eyebrow(_("About this prototype")) }}
+    <h1>{{ _("How it works") }}</h1>
+    <p>{{ _("A working prototype that turns a university's published AI guidelines into tools for teachers and students.") }}</p>
+    <div class="hero-tags"><span class="tag">Flask</span><span class="tag">{{ _("DeepSeek or Claude") }}</span><span class="tag">{{ _("Schema-checked JSON") }}</span><span class="tag">{{ _("Privacy filter") }}</span><span class="tag">{{ _("English and Finnish") }}</span></div>
   </div>
 </header>
 
@@ -15,83 +15,87 @@
   <div class="about-main">
     <section class="card problem">
       <div class="card-body">
-        <div class="kicker">The problem</div>
-        <h2>Every course sets its own AI rules, and students keep asking the same question</h2>
+        <div class="kicker">{{ _("The problem") }}</div>
+        <h2>{{ _("Every course sets its own AI rules, and students keep asking the same question") }}</h2>
         <div class="problem-grid">
           <div class="problem-item">
             <span class="pi-num">1</span>
-            <p><b>One model, many courses.</b> Universities of applied sciences follow Arene's traffic-light model, and each course sets its own colour.</p>
+            <p><b>{{ _("One model, many courses.") }}</b> {{ _("Universities of applied sciences follow Arene's traffic-light model, and each course sets its own colour.") }}</p>
           </div>
           <div class="problem-item">
             <span class="pi-num">2</span>
-            <p><b>Done by hand.</b> Teachers translate the policy into every assignment themselves, and students ask: can I use AI for this?</p>
+            <p><b>{{ _("Done by hand.") }}</b> {{ _("Teachers translate the policy into every assignment themselves, and students ask: can I use AI for this?") }}</p>
           </div>
           <div class="problem-item">
             <span class="pi-num">3</span>
-            <p><b>Costly when unclear.</b> Vague instructions lead to accidental misconduct and uneven practice between courses.</p>
+            <p><b>{{ _("Costly when unclear.") }}</b> {{ _("Vague instructions lead to accidental misconduct and uneven practice between courses.") }}</p>
           </div>
         </div>
       </div>
     </section>
 
-    <div class="section-label">What the app does</div>
+    <div class="section-label">{{ _("What the app does") }}</div>
     <div class="flinks">
       <a class="card flink" href="{{ url_for('teacher') }}">
         <span class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg></span>
-        <span class="fl-body"><b>Assignment check</b><span>Proposes a colour for each sub-task, explains why, and writes student instructions in English and Finnish plus an AI-use declaration.</span></span>
-        <span class="fl-go">Open →</span>
+        <span class="fl-body"><b>{{ _("Assignment check") }}</b><span>{{ _("Proposes a colour for each sub-task, explains why, and writes student instructions in English and Finnish plus an AI-use declaration.") }}</span></span>
+        <span class="fl-go">{{ _("Open →") }}</span>
       </a>
       <a class="card flink" href="{{ url_for('student') }}">
         <span class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 9.5a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6.9v.2M12 14.5v.01"/></svg></span>
-        <span class="fl-body"><b>Can I use AI?</b><span>Gives students a direct answer for their own task and intended use, with a disclosure statement when reporting is required.</span></span>
-        <span class="fl-go">Open →</span>
+        <span class="fl-body"><b>{{ _("Can I use AI?") }}</b><span>{{ _("Gives students a direct answer for their own task and intended use, with a disclosure statement when reporting is required.") }}</span></span>
+        <span class="fl-go">{{ _("Open →") }}</span>
       </a>
       <a class="card flink" href="{{ url_for('personas') }}">
         <span class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.6-3 2.8-5 5.5-5s4.9 2 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c2.4-.3 4.4 1.4 5 4.8"/></svg></span>
-        <span class="fl-body"><b>Persona review</b><span>Four synthetic students read the instructions to find confusing wording and loopholes before real students do.</span></span>
-        <span class="fl-go">Open →</span>
+        <span class="fl-body"><b>{{ _("Persona review") }}</b><span>{{ _("Four synthetic students read the instructions to find confusing wording and loopholes before real students do.") }}</span></span>
+        <span class="fl-go">{{ _("Open →") }}</span>
       </a>
       <a class="card flink" href="{{ url_for('evaluation') }}">
         <span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/></svg></span>
-        <span class="fl-body"><b>Evaluation</b><span>Measures how often the classifier picks the reference colour, and how consistent it is across repeated runs.</span></span>
-        <span class="fl-go">Open →</span>
+        <span class="fl-body"><b>{{ _("Evaluation") }}</b><span>{{ _("Measures how often the classifier picks the reference colour, and how consistent it is across repeated runs.") }}</span></span>
+        <span class="fl-go">{{ _("Open →") }}</span>
       </a>
     </div>
 
-    <div class="section-label">Pipeline</div>
+    <div class="section-label">{{ _("Pipeline") }}</div>
     <section class="card">
       <ol class="stepper">
-        <li><span class="step-num">1</span><b>Privacy filter</b><span>Identity codes, emails, phone numbers and IBANs are removed before any text leaves the app.</span></li>
-        <li><span class="step-num">2</span><b>One policy text</b><span>The same guidelines go into every prompt, so every answer follows one set of rules.</span></li>
-        <li><span class="step-num">3</span><b>Schema check</b><span>The model's JSON must match a fixed schema. Colours are an enum, so no other label can appear.</span></li>
-        <li><span class="step-num">4</span><b>Safe display</b><span>Results are shown as plain text, never as raw HTML.</span></li>
+        <li><span class="step-num">1</span><b>{{ _("Privacy filter") }}</b><span>{{ _("Identity codes, emails, phone numbers and IBANs are removed before any text leaves the app.") }}</span></li>
+        <li><span class="step-num">2</span><b>{{ _("One policy text") }}</b><span>{{ _("The same guidelines go into every prompt, so every answer follows one set of rules.") }}</span></li>
+        <li><span class="step-num">3</span><b>{{ _("Schema check") }}</b><span>{{ _("The model's JSON must match a fixed schema. Colours are an enum, so no other label can appear.") }}</span></li>
+        <li><span class="step-num">4</span><b>{{ _("Safe display") }}</b><span>{{ _("Results are shown as plain text, never as raw HTML.") }}</span></li>
       </ol>
     </section>
 
-    <div class="section-label">Limitations</div>
+    <div class="section-label">{{ _("Limitations") }}</div>
     <section class="card">
       <div class="limits">
-        <div class="limit"><b>The teacher decides</b><span>The app proposes colours and explains them. Course rules stay with the teacher.</span></div>
-        <div class="limit"><b>Reference labels need review</b><span>The evaluation labels were written by the author and should be checked by teachers.</span></div>
-        <div class="limit"><b>Names are not detected</b><span>Patterns cannot find names reliably, so users are asked not to paste them.</span></div>
-        <div class="limit"><b>Policy text can go stale</b><span>The summary paraphrases the public guidelines and must be updated when they change.</span></div>
+        <div class="limit"><b>{{ _("The teacher decides") }}</b><span>{{ _("The app proposes colours and explains them. Course rules stay with the teacher.") }}</span></div>
+        <div class="limit"><b>{{ _("Reference labels need review") }}</b><span>{{ _("The evaluation labels were written by the author and should be checked by teachers.") }}</span></div>
+        <div class="limit"><b>{{ _("Names are not detected") }}</b><span>{{ _("Patterns cannot find names reliably, so users are asked not to paste them.") }}</span></div>
+        <div class="limit"><b>{{ _("Policy text can go stale") }}</b><span>{{ _("The summary paraphrases the public guidelines and must be updated when they change.") }}</span></div>
       </div>
     </section>
   </div>
 
   <aside class="stack about-side">
     <div class="card"><div class="card-body">
-      <div class="section-title">The four colours</div>
+      <div class="section-title">{{ _("The four colours") }}</div>
       {% include "_legend.html" %}
     </div></div>
     <div class="card"><div class="card-body">
-      <div class="section-title">Policy source</div>
-      <p class="muted" style="font-size:13.5px">{{ policy_note }}</p>
-      <p class="subtle" style="margin-top:10px">Independent prototype. Not an official university service.</p>
+      <div class="section-title">{{ _("Policy source") }}</div>
+      <p class="muted" style="font-size:13.5px">{{ _(policy_note) }}</p>
+      <p class="subtle" style="margin-top:10px">{{ _("Independent prototype. Not an official university service.") }}</p>
     </div></div>
     <div class="card"><div class="card-body">
-      <div class="section-title">Engine</div>
-      <p class="muted" style="font-size:13.5px">{% if live %}Live: {{ engine_label }} ({{ 'DeepSeek API, JSON mode with schema validation' if provider == 'deepseek' else 'Claude API, structured output' }}).{% else %}Demo mode: rule-based engine. Set <code>DEEPSEEK_API_KEY</code> or <code>ANTHROPIC_API_KEY</code> and restart to use a live model.{% endif %}</p>
+      <div class="section-title">{{ _("Engine") }}</div>
+      <p class="muted" style="font-size:13.5px">{% if live %}{{ _("Live: {model} ({how}).", model=engine_label, how=_("DeepSeek API, JSON mode with schema validation") if provider == "deepseek" else _("Claude API, structured output")) }}{% else %}{{ _("Demo mode: rule-based engine. Set DEEPSEEK_API_KEY or ANTHROPIC_API_KEY and restart to use a live model.") }}{% endif %}</p>
+    </div></div>
+    <div class="card"><div class="card-body">
+      <div class="section-title">{{ _("Language") }}</div>
+      <p class="muted" style="font-size:13.5px">{{ _("The interface and the answers are available in English and Finnish. Switch with EN / FI in the menu.") }}</p>
     </div></div>
   </aside>
 </div>

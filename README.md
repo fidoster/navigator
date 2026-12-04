@@ -38,10 +38,18 @@ Without an API key the app starts in **demo mode**: a rule-based engine returns 
 Other commands:
 
 ```bash
-pytest                                   # 33 tests, no key needed, no network calls
+pytest                                   # 50 tests, no key needed, no network calls
 python scripts/run_eval.py --runs 3      # evaluation from the command line, saves the results
 python scripts/take_screenshots.py       # regenerate the screenshots (app must be running)
 ```
+
+## English and Finnish
+
+Every screen works in English and Finnish. The EN | FI switch sits in the sidebar (and in the top bar on phones) and stores the choice in a cookie. A first visit follows the browser's language, and a link with `?lang=fi` opens the Finnish version directly, for example `https://your-app.vercel.app/?lang=fi`.
+
+The language also reaches the answers. In Finnish the model writes its explanations, examples, declarations and persona feedback in Finnish, while the colour and verdict values stay fixed English codes so the schema check still applies. The demo engine has Finnish versions of all its texts and recognises Finnish keywords such as *kypsyysnäyte* and *kielioppi*. The evaluation's 16 test tasks stay in English.
+
+All interface text lives in `navigator/i18n.py`, keyed by the English wording. `tests/test_i18n.py` fails if a template or script uses a string that has no Finnish entry. The Finnish wording was written for this prototype and should be reviewed by a native speaker before wider use.
 
 ## Model providers
 

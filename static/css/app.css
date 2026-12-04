@@ -78,6 +78,24 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .brand-name { font-weight: 600; font-size: 15px; line-height: 1.2; color: var(--side-strong); letter-spacing: -0.01em; }
 .brand-sub { font-size: 12px; color: var(--side-text); }
 
+/* Language switch (EN | FI) */
+.side-lang {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin: -8px 8px 18px; padding: 7px 8px 7px 11px; border-radius: var(--radius-sm);
+  background: rgba(255,255,255,.04); border: 1px solid var(--side-line); font-size: 12.5px;
+}
+.side-lang > span { display: inline-flex; align-items: center; gap: 8px; }
+.side-lang svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.6; }
+.lang-switch { display: inline-flex; gap: 2px; padding: 2px; border-radius: 8px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); }
+.lang-switch a {
+  min-width: 32px; padding: 3px 8px; border-radius: 6px; text-align: center; text-decoration: none;
+  font-size: 12px; font-weight: 600; letter-spacing: .03em; color: var(--side-text);
+}
+.lang-switch a:hover { color: var(--side-strong); background: rgba(255,255,255,.07); }
+.lang-switch a.on { background: #fff; color: #111; }
+.lang-switch a:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+.topbar-lang { display: none; }
+
 .nav-label {
   display: flex; align-items: center; gap: 8px;
   font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #8a8d95;
@@ -178,7 +196,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   padding: 12px; border-radius: 14px; background: rgba(255,255,255,.72); border: 1px solid var(--border);
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
 }
-.keybar::before { content: "Colour key"; grid-column: 1 / -1; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--subtle); margin-bottom: 2px; }
+.keybar::before { content: attr(data-title); grid-column: 1 / -1; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--subtle); margin-bottom: 2px; }
 .keybar .chip { height: 28px; padding: 0 11px; }
 .keybar .chip b { font-weight: 600; }
 
@@ -290,6 +308,9 @@ kbd { font-family: var(--font); font-size: 11px; min-width: 20px; height: 20px; 
 }
 .segmented button:hover { color: var(--text); }
 .segmented button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 0 0 1px rgba(0,0,0,.03); }
+/* The course-colour picker spans the form, so longer labels (Finnish) still fit on one row. */
+#colour { display: flex; width: 100%; }
+#colour button { flex: 1 1 auto; justify-content: center; gap: 5px; padding: 6px 5px; }
 
 /* Category chips and dots ------------------------------------------------- */
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; }
@@ -447,7 +468,7 @@ kbd { font-family: var(--font); font-size: 11px; min-width: 20px; height: 20px; 
 .persona-lens { font-size: 12.5px; color: var(--subtle); }
 .persona-profile { font-size: 13px; color: var(--muted); margin-top: 12px; }
 .persona-out:empty::before {
-  content: "Waiting for instructions to read"; display: flex; align-items: center; gap: 8px;
+  content: attr(data-empty); display: flex; align-items: center; gap: 8px;
   margin-top: 14px; padding: 11px 13px; border: 1px dashed var(--border-strong); border-radius: 10px;
   color: var(--subtle); font-size: 12.5px; background: var(--surface-2);
 }
@@ -587,11 +608,14 @@ kbd { font-family: var(--font); font-size: 11px; min-width: 20px; height: 20px; 
   .fit .keybar { padding: 10px; }
   .fit .keybar::before { display: none; }
   .fit .preview { padding: 22px; }
+  .fit .examples-q button { padding-top: 11px; padding-bottom: 11px; }
+}
+/* Below 1000px of height the five answers become a row of chips. */
+@media (min-width: 1181px) and (max-height: 1000px) {
   .fit .outcomes { display: flex; flex-wrap: wrap; gap: 8px; }
   .fit .outcomes .kicker { width: 100%; }
   .fit .outcome { display: contents; }
   .fit .outcome p { display: none; }
-  .fit .examples-q button { padding-top: 11px; padding-bottom: 11px; }
 }
 @media (min-width: 1181px) and (max-height: 780px) {
   .fit .features { display: none; }
@@ -646,9 +670,10 @@ kbd { font-family: var(--font); font-size: 11px; min-width: 20px; height: 20px; 
   .topbar .brand-mark { padding: 6px; grid-template-columns: repeat(2, 7px); gap: 3px; flex: none; }
   .topbar .brand-mark span { width: 7px; height: 7px; }
   .topbar-title { display: flex; flex-direction: column; min-width: 0; }
-  .topbar .brand-name { font-size: 14.5px; }
+  .topbar .brand-name { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .topbar-page { font-size: 12px; color: var(--side-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .topbar-engine { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 500; color: var(--side-strong); padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.12); }
+  .topbar-lang { display: inline-flex; margin-left: auto; flex: none; }
+  .topbar-engine { flex: none; display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 500; color: var(--side-strong); padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.12); }
   .topbar-engine .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green-dot); }
   .topbar-engine.demo .dot { background: var(--yellow-dot); }
 
@@ -691,7 +716,9 @@ kbd { font-family: var(--font); font-size: 11px; min-width: 20px; height: 20px; 
 @media (max-width: 520px) {
   .main { padding: 14px 12px 40px; }
   .topbar { padding: 0 10px 0 8px; gap: 10px; }
-  .topbar-engine { padding: 4px 8px; }
+  /* Phones: the badge keeps only its dot; the full status is in the menu. */
+  .topbar-engine { font-size: 0; gap: 0; padding: 8px; }
+  .topbar .brand-mark { display: none; }
   .page-head { padding: 18px 16px; border-radius: 14px; }
   .page-head h1 { font-size: 23px; }
   .page-head p { font-size: 14.5px; }

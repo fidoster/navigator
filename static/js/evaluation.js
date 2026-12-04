@@ -17,11 +17,11 @@
     const data = await getJSON("/api/eval/results");
     caseIds = data.case_ids;
     if (data.published) {
-      render(data.published, data.published.engine === "demo" ? "Baseline" : "Published run");
+      render(data.published, data.published.engine === "demo" ? t("Baseline") : t("Published run"));
     } else if (data.baseline) {
-      notice.textContent = "No published run for this model yet. Showing the rule-based baseline. Run the evaluation to measure the model.";
+      notice.textContent = t("No published run for this model yet. Showing the rule-based baseline. Run the evaluation to measure the model.");
       notice.classList.remove("hidden");
-      render(data.baseline, "Baseline");
+      render(data.baseline, t("Baseline"));
     }
   }
 
@@ -34,7 +34,7 @@
     const started = performance.now();
     const update = () => {
       progressBar.style.width = `${(done / jobs.length) * 100}%`;
-      progressText.textContent = `Classified ${done} of ${jobs.length}…`;
+      progressText.textContent = t("Classified {done} of {total}…", { done, total: jobs.length });
     };
     update();
     let next = 0;
@@ -64,9 +64,9 @@
     progressWrap.classList.remove("hidden");
     try {
       const result = await runEvaluation(Number(runs.value));
-      render(result, "Your run");
+      render(result, t("Your run"));
     } catch (err) {
-      showError(errorBox, `${err.message} The run was stopped.`);
+      showError(errorBox, `${err.message} ${t("The run was stopped.")}`);
     } finally {
       running = false;
       runBtn.disabled = false;
@@ -82,23 +82,23 @@
 
   function render(r, label) {
     const m = r.metrics;
-    const engineText = r.engine === "demo" ? "Rule-based engine" : r.model;
-    const finished = new Date(r.finished_at).toLocaleString();
+    const engineText = r.engine === "demo" ? t("Rule-based engine") : r.model;
+    const finished = new Date(r.finished_at).toLocaleString(window.LANG === "fi" ? "fi-FI" : "en-GB");
 
     const tiles = h("div", { class: "metrics" },
-      metric("Accuracy", pct(m.accuracy), `${m.correct} of ${m.total} predictions match`,
-        "Share of all predictions that match the reference colour for the task."),
-      metric("Consistency", m.consistency === null ? "–" : pct(m.consistency),
-        m.consistency === null ? "Run 3 times per case to measure" : `Cases with the same answer in all ${r.runs} runs`,
-        "A language model can answer differently each time. This is the share of cases that got the same colour in all three runs."),
-      metric("Cases", String(r.cases.length), `${r.runs} run${r.runs > 1 ? "s" : ""} per case`,
-        "Realistic tasks from different study fields, four per colour, each with a reference colour written from the guidelines."),
-      metric("Avg. time per call", `${m.avg_seconds}s`, engineText,
-        "Average time for one classification request to the model."));
+      metric(t("Accuracy"), pct(m.accuracy), t("{correct} of {total} predictions match", { correct: m.correct, total: m.total }),
+        t("Share of all predictions that match the reference colour for the task.")),
+      metric(t("Consistency"), m.consistency === null ? "–" : pct(m.consistency),
+        m.consistency === null ? t("Run 3 times per case to measure") : t("Cases with the same answer in all {runs} runs", { runs: r.runs }),
+        t("A language model can answer differently each time. This is the share of cases that got the same colour in all three runs.")),
+      metric(t("Cases"), String(r.cases.length), r.runs > 1 ? t("{runs} runs per case", { runs: r.runs }) : t("1 run per case"),
+        t("Realistic tasks from different study fields, four per colour, each with a reference colour written from the guidelines.")),
+      metric(t("Avg. time per call"), `${m.avg_seconds} s`, engineText,
+        t("Average time for one classification request to the model.")));
 
     const max = Math.max(1, ...KEYS.flatMap((e) => KEYS.map((p) => m.confusion[e][p])));
     const matrix = h("table", { class: "table matrix" },
-      h("thead", {}, h("tr", {}, h("th", { text: "Reference ↓ / Predicted →" }),
+      h("thead", {}, h("tr", {}, h("th", { text: t("Reference ↓ / Predicted →") }),
         KEYS.map((k) => h("th", {}, h("span", { class: `dot ${k}`, style: "margin-right:6px" }), window.CATEGORIES[k].label)))),
       h("tbody", {}, KEYS.map((e) => h("tr", {},
         h("td", {}, chip(e)),
@@ -117,29 +117,29 @@
     }));
 
     const cases = h("table", { class: "table" },
-      h("thead", {}, h("tr", {}, ["Case", "Field", "Task", "Reference", "Predicted", ""].map((t) => h("th", { text: t })))),
+      h("thead", {}, h("tr", {}, [t("Case"), t("Field"), t("Task"), t("Reference"), t("Predicted"), ""].map((x) => h("th", { text: x })))),
       h("tbody", {}, r.cases.map((c) => {
         const allHit = c.predictions.every((p) => p === c.expected);
         return h("tr", {},
           h("td", { class: "subtle", text: c.id }),
-          h("td", { class: "subtle", style: "white-space:nowrap", text: c.field }),
-          h("td", {}, h("span", { class: "case-text", title: `${c.text}\n\nModel: ${c.rationale}`, text: c.text })),
+          h("td", { class: "subtle", style: "white-space:nowrap", text: t(c.field) }),
+          h("td", {}, h("span", { class: "case-text", title: `${c.text}\n\n${t("Model")}: ${c.rationale}`, text: c.text })),
           h("td", {}, chip(c.expected)),
           h("td", {}, h("span", { style: "display:flex;gap:4px;flex-wrap:wrap" },
             c.predictions.length === 1 ? chip(c.predictions[0]) : c.predictions.map((p) => h("span", { class: `dot ${p}`, title: p })))),
-          h("td", { class: allHit ? "hit" : "miss", text: allHit ? "Match" : "Miss" }));
+          h("td", { class: allHit ? "hit" : "miss", text: allHit ? t("Match") : t("Miss") }));
       })));
 
     fill(body,
-      h("p", { class: "subtle", style: "margin-bottom:12px", text: `${label} · ${engineText} · ${finished} · ${r.wall_seconds}s in total` }),
+      h("p", { class: "subtle", style: "margin-bottom:12px", text: `${label} · ${engineText} · ${finished} · ${t("{s} s in total", { s: r.wall_seconds })}` }),
       tiles,
       h("div", { class: "grid-2" },
         h("div", { class: "card" }, h("div", { class: "card-body" },
-          h("div", { class: "section-title" }, h("span", {}, "Confusion matrix", tipEl("Rows are the correct colours, columns are what the model chose. Numbers on the diagonal are correct; the rest are mix-ups.", "start")), h("span", { class: "hint", text: "Green = correct, red = confused" })), matrix)),
+          h("div", { class: "section-title" }, h("span", {}, t("Confusion matrix"), tipEl(t("Rows are the correct colours, columns are what the model chose. Numbers on the diagonal are correct; the rest are mix-ups."), "start")), h("span", { class: "hint", text: t("Green = correct, red = confused") })), matrix)),
         h("div", { class: "card" }, h("div", { class: "card-body" },
-          h("div", { class: "section-title" }, h("span", {}, "Recall per colour", tipEl("For each colour, the share of its cases that the model found. Low recall for red would mean prohibited uses slip through.", "start")), h("span", { class: "hint", text: "Share of each colour found" })), recall))),
+          h("div", { class: "section-title" }, h("span", {}, t("Recall per colour"), tipEl(t("For each colour, the share of its cases that the model found. Low recall for red would mean prohibited uses slip through."), "start")), h("span", { class: "hint", text: t("Share of each colour found") })), recall))),
       h("div", { class: "card", style: "margin-top:16px" }, h("div", { class: "card-body" },
-        h("div", { class: "section-title" }, "All cases", h("span", { class: "hint", text: "Hover a task to see the model's reason" })), cases)));
+        h("div", { class: "section-title" }, t("All cases"), h("span", { class: "hint", text: t("Hover a task to see the model's reason") })), cases)));
   }
 
   loadPublished().catch((err) => showError(errorBox, err.message));

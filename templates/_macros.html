@@ -3,7 +3,7 @@
 {%- endmacro %}
 
 {% macro keybar(categories) -%}
-<div class="keybar" aria-label="Colour key">
+<div class="keybar" aria-label="{{ _('Colour key') }}" data-title="{{ _('Colour key') }}">
   {% for key, c in categories.items() %}
   <span class="chip {{ key }}"><span class="dot {{ key }}"></span><b>{{ c.label }}</b>&nbsp;{{ c.name }}</span>
   {% endfor %}
@@ -11,11 +11,20 @@
 {%- endmacro %}
 
 {% macro kbd_hint() -%}
-<span class="kbd-hint" title="Submit with Ctrl+Enter"><kbd>Ctrl</kbd><kbd>↵</kbd></span>
+<span class="kbd-hint" title="{{ _('Submit with Ctrl+Enter') }}"><kbd>Ctrl</kbd><kbd>↵</kbd></span>
 {%- endmacro %}
 
 {# Help icon: a "?" that shows a short explanation on hover, keyboard focus or tap.
    pos: "" (above), "right" (to the right, for the sidebar) or "end" (above, right-aligned). #}
 {% macro tip(text, pos="") -%}
-<span class="tip {{ pos }}" tabindex="0" role="button" aria-label="Help: {{ text }}"><span aria-hidden="true">?</span><span class="tip-box" role="tooltip" aria-hidden="true">{{ text }}</span></span>
+<span class="tip {{ pos }}" tabindex="0" role="button" aria-label="{{ _('Help') }}: {{ text }}"><span aria-hidden="true">?</span><span class="tip-box" role="tooltip" aria-hidden="true">{{ text }}</span></span>
+{%- endmacro %}
+
+{# EN | FI switch. Links work without JavaScript; the choice is kept in a cookie. #}
+{% macro lang_switch(cls="") -%}
+<div class="lang-switch {{ cls }}" role="group" aria-label="{{ _('Language') }}">
+  {% for code, name in (("en", "English"), ("fi", "Suomi")) %}
+  <a href="{{ url_for('set_lang', code=code, next=request.path) }}" hreflang="{{ code }}" lang="{{ code }}" title="{{ name }}"{% if lang == code %} aria-current="true" class="on"{% endif %}>{{ code | upper }}</a>
+  {% endfor %}
+</div>
 {%- endmacro %}
