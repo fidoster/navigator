@@ -2,13 +2,14 @@
 {% from "_macros.html" import eyebrow %}
 {% block title %}Evaluation{% endblock %}
 {% block content %}
-<header class="page-head">
-  <div>
+<header class="page-head hero">
+  <div class="hero-text">
     {{ eyebrow("Quality") }}
     <h1>Evaluation</h1>
-    <p>How often does the classifier choose the reference colour? {{ case_count }} realistic tasks from different study fields, each with a reference label written from the guidelines.</p>
+    <p>How often does the classifier choose the reference colour? {{ case_count }} tasks from different study fields, each with a reference label.</p>
+    <div class="hero-tags"><span class="tag">Accuracy</span><span class="tag">Confusion matrix</span><span class="tag">Consistency across runs</span></div>
   </div>
-  <div class="actions" style="margin:0">
+  <div class="hero-side">
     <div class="segmented" id="runs" role="group" aria-label="Runs per case">
       <button type="button" data-value="1" aria-pressed="true">1 run</button>
       <button type="button" data-value="3" aria-pressed="false">3 runs · consistency</button>

@@ -3,11 +3,12 @@
 {% block title %}Assignment check{% endblock %}
 {% block body_class %}fit{% endblock %}
 {% block content %}
-<header class="page-head">
-  <div>
+<header class="page-head hero">
+  <div class="hero-text">
     {{ eyebrow("For teachers") }}
     <h1>Assignment check</h1>
-    <p>Paste an assignment. Get a colour for each sub-task under the university's AI traffic-light model, ready-to-paste student instructions in English and Finnish, and an AI-use declaration.</p>
+    <p>Paste an assignment and get a clear AI rule for every sub-task, based on the university's traffic-light model.</p>
+    <div class="hero-tags"><span class="tag">Colour per sub-task</span><span class="tag">Instructions in English and Finnish</span><span class="tag">AI-use declaration</span></div>
   </div>
   {{ keybar(categories) }}
 </header>

@@ -2,57 +2,96 @@
 {% from "_macros.html" import eyebrow %}
 {% block title %}How it works{% endblock %}
 {% block content %}
-<header class="page-head">
-  <div>
+<header class="page-head hero">
+  <div class="hero-text">
     {{ eyebrow("About this prototype") }}
     <h1>How it works</h1>
     <p>A working prototype that turns a university's published AI guidelines into tools for teachers and students.</p>
+    <div class="hero-tags"><span class="tag">Flask</span><span class="tag">DeepSeek or Claude</span><span class="tag">Schema-checked JSON</span><span class="tag">Privacy filter</span></div>
   </div>
 </header>
 
 <div class="about-layout">
-  <article class="card"><div class="card-body prose">
-    <h2 style="margin-top:0">The problem</h2>
-    <p>Finnish universities of applied sciences use a traffic-light model for AI (based on Arene's recommendations), and each course can set its own rules. Teachers translate the policy into every assignment by hand, and students often ask the same question: can I use AI for this? Unclear instructions lead to accidental misconduct and uneven practice between courses.</p>
+  <div class="about-main">
+    <section class="card problem">
+      <div class="card-body">
+        <div class="kicker">The problem</div>
+        <h2>Every course sets its own AI rules, and students keep asking the same question</h2>
+        <div class="problem-grid">
+          <div class="problem-item">
+            <span class="pi-num">1</span>
+            <p><b>One model, many courses.</b> Universities of applied sciences follow Arene's traffic-light model, and each course sets its own colour.</p>
+          </div>
+          <div class="problem-item">
+            <span class="pi-num">2</span>
+            <p><b>Done by hand.</b> Teachers translate the policy into every assignment themselves, and students ask: can I use AI for this?</p>
+          </div>
+          <div class="problem-item">
+            <span class="pi-num">3</span>
+            <p><b>Costly when unclear.</b> Vague instructions lead to accidental misconduct and uneven practice between courses.</p>
+          </div>
+        </div>
+      </div>
+    </section>
 
-    <h2>What the app does</h2>
-    <ol>
-      <li><strong>Assignment check</strong> proposes a colour for each sub-task, explains why, and writes student instructions in English and Finnish plus an AI-use declaration.</li>
-      <li><strong>Can I use AI?</strong> gives students a direct answer for their own task and intended use, and a disclosure statement when reporting is required.</li>
-      <li><strong>Persona review</strong> lets four synthetic students read the instructions to find confusing wording and loopholes before real students do.</li>
-      <li><strong>Evaluation</strong> measures how often the classifier picks the reference colour, and how consistent it is across repeated runs.</li>
-    </ol>
+    <div class="section-label">What the app does</div>
+    <div class="flinks">
+      <a class="card flink" href="{{ url_for('teacher') }}">
+        <span class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg></span>
+        <span class="fl-body"><b>Assignment check</b><span>Proposes a colour for each sub-task, explains why, and writes student instructions in English and Finnish plus an AI-use declaration.</span></span>
+        <span class="fl-go">Open →</span>
+      </a>
+      <a class="card flink" href="{{ url_for('student') }}">
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 9.5a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6.9v.2M12 14.5v.01"/></svg></span>
+        <span class="fl-body"><b>Can I use AI?</b><span>Gives students a direct answer for their own task and intended use, with a disclosure statement when reporting is required.</span></span>
+        <span class="fl-go">Open →</span>
+      </a>
+      <a class="card flink" href="{{ url_for('personas') }}">
+        <span class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.6-3 2.8-5 5.5-5s4.9 2 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c2.4-.3 4.4 1.4 5 4.8"/></svg></span>
+        <span class="fl-body"><b>Persona review</b><span>Four synthetic students read the instructions to find confusing wording and loopholes before real students do.</span></span>
+        <span class="fl-go">Open →</span>
+      </a>
+      <a class="card flink" href="{{ url_for('evaluation') }}">
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/></svg></span>
+        <span class="fl-body"><b>Evaluation</b><span>Measures how often the classifier picks the reference colour, and how consistent it is across repeated runs.</span></span>
+        <span class="fl-go">Open →</span>
+      </a>
+    </div>
 
-    <h2>Pipeline</h2>
-    <ol>
-      <li>Input is validated and personal data (identity codes, emails, phone numbers, IBANs) is removed locally.</li>
-      <li>The policy text is placed in the system prompt, so every answer is grounded in the same rules.</li>
-      <li>The model returns JSON that is checked against a fixed schema. Colours are an enum, so a label outside the policy cannot reach the screen.</li>
-      <li>The interface renders the result as text only, never as raw HTML.</li>
-    </ol>
+    <div class="section-label">Pipeline</div>
+    <section class="card">
+      <ol class="stepper">
+        <li><span class="step-num">1</span><b>Privacy filter</b><span>Identity codes, emails, phone numbers and IBANs are removed before any text leaves the app.</span></li>
+        <li><span class="step-num">2</span><b>One policy text</b><span>The same guidelines go into every prompt, so every answer follows one set of rules.</span></li>
+        <li><span class="step-num">3</span><b>Schema check</b><span>The model's JSON must match a fixed schema. Colours are an enum, so no other label can appear.</span></li>
+        <li><span class="step-num">4</span><b>Safe display</b><span>Results are shown as plain text, never as raw HTML.</span></li>
+      </ol>
+    </section>
 
-    <h2>Limitations</h2>
-    <ul>
-      <li>The teacher decides. The app proposes and explains, it does not set course rules.</li>
-      <li>The reference labels in the evaluation set were written by the author and should be reviewed by teachers.</li>
-      <li>Names cannot be detected reliably, so users are asked not to paste them.</li>
-      <li>The policy summary is a paraphrase of the public guideline pages and must be updated when the guidelines change.</li>
-    </ul>
-  </div></article>
+    <div class="section-label">Limitations</div>
+    <section class="card">
+      <div class="limits">
+        <div class="limit"><b>The teacher decides</b><span>The app proposes colours and explains them. Course rules stay with the teacher.</span></div>
+        <div class="limit"><b>Reference labels need review</b><span>The evaluation labels were written by the author and should be checked by teachers.</span></div>
+        <div class="limit"><b>Names are not detected</b><span>Patterns cannot find names reliably, so users are asked not to paste them.</span></div>
+        <div class="limit"><b>Policy text can go stale</b><span>The summary paraphrases the public guidelines and must be updated when they change.</span></div>
+      </div>
+    </section>
+  </div>
 
-  <aside class="stack">
+  <aside class="stack about-side">
     <div class="card"><div class="card-body">
       <div class="section-title">The four colours</div>
       {% include "_legend.html" %}
     </div></div>
     <div class="card"><div class="card-body">
       <div class="section-title">Policy source</div>
-      <p class="muted">{{ policy_note }}</p>
+      <p class="muted" style="font-size:13.5px">{{ policy_note }}</p>
       <p class="subtle" style="margin-top:10px">Independent prototype. Not an official university service.</p>
     </div></div>
     <div class="card"><div class="card-body">
       <div class="section-title">Engine</div>
-      <p class="muted">{% if live %}Live: {{ engine_label }} ({{ 'DeepSeek API, JSON mode with schema validation' if provider == 'deepseek' else 'Claude API, structured output' }}).{% else %}Demo mode: rule-based engine. Set <code>DEEPSEEK_API_KEY</code> or <code>ANTHROPIC_API_KEY</code> and restart to use a live model.{% endif %}</p>
+      <p class="muted" style="font-size:13.5px">{% if live %}Live: {{ engine_label }} ({{ 'DeepSeek API, JSON mode with schema validation' if provider == 'deepseek' else 'Claude API, structured output' }}).{% else %}Demo mode: rule-based engine. Set <code>DEEPSEEK_API_KEY</code> or <code>ANTHROPIC_API_KEY</code> and restart to use a live model.{% endif %}</p>
     </div></div>
   </aside>
 </div>
