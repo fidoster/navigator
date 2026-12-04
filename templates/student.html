@@ -1,21 +1,24 @@
 {% extends "base.html" %}
+{% from "_macros.html" import eyebrow, keybar, kbd_hint %}
 {% block title %}Can I use AI?{% endblock %}
 {% block content %}
 <header class="page-head">
   <div>
+    {{ eyebrow("For students") }}
     <h1>Can I use AI for this?</h1>
     <p>Describe the task and how you want to use AI. You get a clear answer based on the university's AI guidelines and, when needed, a disclosure statement you can copy.</p>
   </div>
+  {{ keybar(categories) }}
 </header>
 
 <div class="workspace">
-  <section class="card sticky">
+  <section class="card sticky fill-card">
     <form class="card-body" id="check-form" novalidate>
-      <label class="field">
+      <label class="field grow">
         <span class="field-label">What is the task?</span>
         <textarea class="textarea" id="task" maxlength="12000" placeholder="e.g. A 1,500-word report on my design decisions, with academic sources."></textarea>
       </label>
-      <label class="field">
+      <label class="field grow">
         <span class="field-label">How do you want to use AI?</span>
         <textarea class="textarea" id="use" maxlength="3000" style="min-height:96px" placeholder="e.g. Ask ChatGPT to suggest a structure for the report."></textarea>
       </label>
@@ -28,21 +31,38 @@
           {% endfor %}
         </div>
       </div>
-      <div class="actions">
-        <button class="btn btn-primary" type="submit" id="check-btn">Check</button>
+      <div class="form-foot">
+        <div class="actions">
+          <button class="btn btn-primary" type="submit" id="check-btn">Check</button>
+          {{ kbd_hint() }}
+        </div>
+        <div id="form-error" class="notice error hidden" role="alert" style="margin-top:14px"></div>
       </div>
-      <div id="form-error" class="notice error hidden" role="alert" style="margin-top:14px"></div>
     </form>
   </section>
 
   <section id="results" aria-live="polite">
-    <div class="card empty" id="empty-state">
-      <h3>Not sure where to start?</h3>
-      <p>Try one of these questions.</p>
+    <div class="card preview" id="empty-state">
+      <div class="preview-head">
+        <div>
+          <div class="kicker">Try a question</div>
+          <h3>Not sure where to start? Pick a common question</h3>
+          <p>The form fills in and the check runs, so you can see the kind of answer you get.</p>
+        </div>
+      </div>
       <div class="examples-q">
-        <button type="button" data-task="My learning diary for the practical training course." data-use="Check the grammar and spelling of the text I wrote.">Can I check the grammar of my learning diary with AI?</button>
-        <button type="button" data-task="A 1,500-word report explaining my design decisions, with five academic sources." data-use="Let ChatGPT write the report and then I edit it a little." data-colour="yellow">Can AI write my report draft if the course is yellow?</button>
-        <button type="button" data-task="Maturity test essay written in the exam hall." data-use="Use a translator to check my sentences.">Can I use a translator in the maturity test?</button>
+        <button type="button" data-task="My learning diary for the practical training course." data-use="Check the grammar and spelling of the text I wrote."><span class="q-ic"><span class="dot green"></span></span>Can I check the grammar of my learning diary with AI?</button>
+        <button type="button" data-task="A 1,500-word report explaining my design decisions, with five academic sources." data-use="Let ChatGPT write the report and then I edit it a little." data-colour="yellow"><span class="q-ic"><span class="dot yellow"></span></span>Can AI write my report draft if the course is yellow?</button>
+        <button type="button" data-task="Maturity test essay written in the exam hall." data-use="Use a translator to check my sentences."><span class="q-ic"><span class="dot red"></span></span>Can I use a translator in the maturity test?</button>
+      </div>
+
+      <div class="outcomes">
+        <div class="kicker" style="margin:0 0 2px">Five possible answers</div>
+        <div class="outcome"><span><span class="chip blue"><span class="dot blue"></span>AI required</span></span><p>The task is built around AI. Use it and report how.</p></div>
+        <div class="outcome"><span><span class="chip yellow"><span class="dot yellow"></span>Allowed · report</span></span><p>Go ahead, and add a disclosure statement to your work.</p></div>
+        <div class="outcome"><span><span class="chip green"><span class="dot green"></span>Allowed</span></span><p>Go ahead. No report needed, but you stay responsible for the content.</p></div>
+        <div class="outcome"><span><span class="chip red"><span class="dot red"></span>Not allowed</span></span><p>The guidelines or the course rules rule this use out.</p></div>
+        <div class="outcome"><span><span class="chip unclear"><span class="dot unclear"></span>Ask your teacher</span></span><p>The rules do not settle it. You get the exact question to ask.</p></div>
       </div>
     </div>
   </section>

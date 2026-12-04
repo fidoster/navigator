@@ -1,14 +1,16 @@
 {% extends "base.html" %}
+{% from "_macros.html" import eyebrow %}
 {% block title %}How it works{% endblock %}
 {% block content %}
 <header class="page-head">
   <div>
+    {{ eyebrow("About this prototype") }}
     <h1>How it works</h1>
     <p>A working prototype that turns a university's published AI guidelines into tools for teachers and students.</p>
   </div>
 </header>
 
-<div class="workspace" style="grid-template-columns: 1fr 340px;">
+<div class="about-layout">
   <article class="card"><div class="card-body prose">
     <h2 style="margin-top:0">The problem</h2>
     <p>Finnish universities of applied sciences use a traffic-light model for AI (based on Arene's recommendations), and each course can set its own rules. Teachers translate the policy into every assignment by hand, and students often ask the same question: can I use AI for this? Unclear instructions lead to accidental misconduct and uneven practice between courses.</p>

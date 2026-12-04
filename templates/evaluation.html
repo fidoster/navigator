@@ -1,8 +1,10 @@
 {% extends "base.html" %}
+{% from "_macros.html" import eyebrow %}
 {% block title %}Evaluation{% endblock %}
 {% block content %}
 <header class="page-head">
   <div>
+    {{ eyebrow("Quality") }}
     <h1>Evaluation</h1>
     <p>How often does the classifier choose the reference colour? {{ case_count }} realistic tasks from different study fields, each with a reference label written from the guidelines.</p>
   </div>

@@ -145,3 +145,13 @@ function thinkingLabel() {
 function fill(el, ...children) {
   el.replaceChildren(...children.flat().filter((c) => c !== null && c !== undefined && c !== false && c !== ""));
 }
+
+// Ctrl+Enter (Cmd+Enter on Mac) in any text box submits its form.
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" || !(event.ctrlKey || event.metaKey)) return;
+  const form = event.target.closest && event.target.closest("form");
+  if (form && event.target.matches("textarea, input")) {
+    event.preventDefault();
+    form.requestSubmit();
+  }
+});

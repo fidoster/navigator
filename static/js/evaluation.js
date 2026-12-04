@@ -81,7 +81,7 @@
 
   function render(r, label) {
     const m = r.metrics;
-    const engineText = r.engine === "demo" ? "Rule-based baseline" : r.model;
+    const engineText = r.engine === "demo" ? "Rule-based engine" : r.model;
     const finished = new Date(r.finished_at).toLocaleString();
 
     const tiles = h("div", { class: "metrics" },

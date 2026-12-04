@@ -1,0 +1,15 @@
+{% macro eyebrow(text) -%}
+<span class="eyebrow"><span class="dots" aria-hidden="true"><i style="background:var(--blue-dot)"></i><i style="background:var(--yellow-dot)"></i><i style="background:var(--green-dot)"></i><i style="background:var(--red-dot)"></i></span>{{ text }}</span>
+{%- endmacro %}
+
+{% macro keybar(categories) -%}
+<div class="keybar" aria-label="Colour key">
+  {% for key, c in categories.items() %}
+  <span class="chip {{ key }}"><span class="dot {{ key }}"></span><b>{{ c.label }}</b>&nbsp;{{ c.name }}</span>
+  {% endfor %}
+</div>
+{%- endmacro %}
+
+{% macro kbd_hint() -%}
+<span class="kbd-hint" title="Submit with Ctrl+Enter"><kbd>Ctrl</kbd><kbd>↵</kbd></span>
+{%- endmacro %}

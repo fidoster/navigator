@@ -1,31 +1,38 @@
 {% extends "base.html" %}
+{% from "_macros.html" import eyebrow, kbd_hint %}
 {% block title %}Persona review{% endblock %}
 {% block content %}
 <header class="page-head">
   <div>
+    {{ eyebrow("For teachers · before you publish") }}
     <h1>Persona review</h1>
     <p>Before students see your AI rules, four synthetic students read them. Find unclear wording and loopholes, and get suggested rewrites.</p>
   </div>
 </header>
 
-<section class="card">
+<div class="persona-layout">
+<section class="card sticky fill-card">
   <form class="card-body" id="persona-form" novalidate>
-    <label class="field">
+    <label class="field grow">
       <span class="field-label">AI-use instructions for students
         <button type="button" class="link-btn" id="load-example">Use an example</button>
       </span>
-      <textarea class="textarea" id="instructions" maxlength="6000" style="min-height:140px"
+      <textarea class="textarea tall" id="instructions" maxlength="6000"
         placeholder="Paste the instructions students will read, or send them here from Assignment check."></textarea>
       <span class="help" id="source-note">Personas are a design lens for finding problems early, not a replacement for asking real students.</span>
     </label>
-    <div class="actions">
-      <button class="btn btn-primary" type="submit" id="persona-btn">Run review</button>
+    <div class="form-foot">
+      <div class="actions">
+        <button class="btn btn-primary" type="submit" id="persona-btn">Run review</button>
+        {{ kbd_hint() }}
+      </div>
+      <div id="form-error" class="notice error hidden" role="alert" style="margin-top:14px"></div>
     </div>
-    <div id="form-error" class="notice error hidden" role="alert" style="margin-top:14px"></div>
   </form>
 </section>
 
-<div class="persona-grid" id="persona-grid" style="margin-top:16px">
+<div>
+<div class="persona-grid" id="persona-grid">
   {% for p in personas %}
   <article class="card persona" data-id="{{ p.id }}">
     <div class="card-body">
@@ -47,6 +54,8 @@
 <section class="card hidden" id="synthesis" style="margin-top:16px">
   <div class="card-body"></div>
 </section>
+</div>
+</div>
 
 <template id="example-text">AI use in this assignment:
 - Interviews and summary: You can use AI to help you plan interview questions. Write the summary yourself.

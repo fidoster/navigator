@@ -10,12 +10,13 @@
   const updateCount = () => { count.textContent = `${textarea.value.length} / 12000`; };
   textarea.addEventListener("input", updateCount);
 
-  $("#load-example").addEventListener("click", () => {
+  const loadExample = () => {
     textarea.value = $("#example-text").content.textContent.trim();
     course.value = "Service Design Project";
     updateCount();
-    textarea.focus();
-  });
+  };
+  $("#load-example").addEventListener("click", () => { loadExample(); textarea.focus(); });
+  $("#run-example").addEventListener("click", () => { loadExample(); form.requestSubmit(); });
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
