@@ -112,7 +112,7 @@
     const recall = h("div", {}, KEYS.map((k) => {
       const v = m.recall[k];
       return h("div", { class: "recall-row" }, chip(k),
-        h("div", { class: "bar" }, h("span", { style: `width:${(v || 0) * 100}%` })),
+        h("div", { class: `bar ${k}` }, h("span", { style: `width:${(v || 0) * 100}%` })),
         h("span", { class: "num", text: pct(v) }));
     }));
 

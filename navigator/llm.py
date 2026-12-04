@@ -1,8 +1,9 @@
 """Model clients. Each returns (data, meta) where data matches the given schema.
 
-Two providers are supported, chosen with NAVIGATOR_PROVIDER or, if unset, by
-which API key is present:
+Three providers are supported, chosen with NAVIGATOR_PROVIDER or, if unset, by
+which API key is present (in this order):
   - deepseek  : DeepSeek API (OpenAI-compatible), JSON mode + local validation
+  - openai    : OpenAI API, Structured Outputs with the JSON schema
   - anthropic : Claude API, structured output with a JSON schema
 Without a key the app uses the rule-based demo engine instead (demo.py).
 """
@@ -19,14 +20,16 @@ class LLMError(Exception):
 
 
 def provider() -> str:
-    """Return 'deepseek', 'anthropic' or 'demo'."""
+    """Return 'deepseek', 'openai', 'anthropic' or 'demo'."""
     if os.environ.get("NAVIGATOR_MODE", "").lower() == "demo":
         return "demo"
     chosen = os.environ.get("NAVIGATOR_PROVIDER", "").lower()
-    if chosen in ("deepseek", "anthropic"):
+    if chosen in ("deepseek", "openai", "anthropic"):
         return chosen
     if os.environ.get("DEEPSEEK_API_KEY"):
         return "deepseek"
+    if os.environ.get("OPENAI_API_KEY"):
+        return "openai"
     if os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"):
         return "anthropic"
     return "demo"
@@ -40,6 +43,8 @@ def make_client():
     name = provider()
     if name == "deepseek":
         return DeepSeekJSON()
+    if name == "openai":
+        return OpenAIJSON()
     if name == "anthropic":
         return ClaudeJSON()
     return None
@@ -59,34 +64,36 @@ def _parse_and_check(text: str, schema: dict) -> tuple[dict | None, str]:
     return data, ""
 
 
-class DeepSeekJSON:
-    """DeepSeek through its OpenAI-compatible API, in JSON output mode."""
+class _ChatJSON:
+    """Shared loop for OpenAI-style Chat Completions APIs: call, check the JSON
+    against the schema locally, and retry once with the problem explained."""
 
-    BASE_URL = "https://api.deepseek.com"
+    PROVIDER = ""
+    KEY_ENV = ""
+    BASE_URL = None
 
-    def __init__(self):
+    def __init__(self, model: str):
         from openai import OpenAI  # imported here so the demo needs no extra package
 
-        self.client = OpenAI(api_key=os.environ.get("DEEPSEEK_API_KEY"),
+        self.client = OpenAI(api_key=os.environ.get(self.KEY_ENV),
                              base_url=self.BASE_URL, timeout=120, max_retries=2)
-        self.model = os.environ.get("NAVIGATOR_MODEL", "deepseek-flash")
-        thinking = os.environ.get("NAVIGATOR_THINKING", "").lower()
-        self.extra_body = {"thinking": {"type": thinking}} if thinking in ("enabled", "disabled") else None
+        self.model = model
 
-    def _call(self, messages, max_tokens):
+    def _request(self, messages, max_tokens, schema, effort) -> dict:
+        raise NotImplementedError
+
+    def _call(self, messages, max_tokens, schema, effort):
         import openai
 
         try:
             return self.client.chat.completions.create(
-                model=self.model,
-                messages=messages,
-                response_format={"type": "json_object"},
-                max_tokens=max_tokens,
-                extra_body=self.extra_body,
-            )
+                model=self.model, messages=messages,
+                **self._request(messages, max_tokens, schema, effort))
         except openai.AuthenticationError:
-            raise LLMError("The API key was rejected. Check DEEPSEEK_API_KEY.")
-        except openai.RateLimitError:
+            raise LLMError(f"The API key was rejected. Check {self.KEY_ENV}.")
+        except openai.RateLimitError as err:
+            if "insufficient_quota" in str(err):
+                raise LLMError("The AI service account has run out of credit.")
             raise LLMError("The AI service is busy right now. Try again in a minute.")
         except openai.APIStatusError as err:
             if err.status_code == 402:
@@ -99,30 +106,34 @@ class DeepSeekJSON:
         except openai.APIConnectionError:
             raise LLMError("Could not reach the AI service. Check the internet connection.")
 
-    def generate(self, system: str, prompt: str, schema: dict,
-                 effort: str = "medium", max_tokens: int = 8000):
-        started = time.perf_counter()
-        system_json = (
+    def _system(self, system: str, schema: dict) -> str:
+        return (
             f"{system}\n\nOutput format: reply with one json object only, no prose. "
             f"It must match this JSON Schema exactly (all fields required, no extra fields):\n"
             f"{json.dumps(schema, ensure_ascii=False)}"
         )
-        messages = [{"role": "system", "content": system_json},
+
+    def generate(self, system: str, prompt: str, schema: dict,
+                 effort: str = "medium", max_tokens: int = 8000):
+        started = time.perf_counter()
+        messages = [{"role": "system", "content": self._system(system, schema)},
                     {"role": "user", "content": prompt}]
         usage_in = usage_out = 0
         problem = ""
         for attempt in range(2):  # one retry with the problem explained
-            response = self._call(messages, max_tokens)
+            response = self._call(messages, max_tokens, schema, effort)
             usage_in += getattr(response.usage, "prompt_tokens", 0) or 0
             usage_out += getattr(response.usage, "completion_tokens", 0) or 0
             choice = response.choices[0]
             if choice.finish_reason == "length":
                 raise LLMError("The answer was too long. Try a shorter text.")
+            if getattr(choice.message, "refusal", None):
+                raise LLMError("The model declined this request. Try rephrasing the text.")
             text = choice.message.content or ""
             data, problem = _parse_and_check(text, schema)
             if data is not None:
                 return data, {
-                    "engine": "live", "provider": "deepseek", "model": self.model,
+                    "engine": "live", "provider": self.PROVIDER, "model": self.model,
                     "seconds": round(time.perf_counter() - started, 1),
                     "input_tokens": usage_in, "output_tokens": usage_out,
                     "attempts": attempt + 1,
@@ -130,6 +141,60 @@ class DeepSeekJSON:
             messages += [{"role": "assistant", "content": text or "(empty)"},
                          {"role": "user", "content": f"{problem} Reply again with the corrected json object only."}]
         raise LLMError("The model returned an answer in the wrong format. Please try again.")
+
+
+class DeepSeekJSON(_ChatJSON):
+    """DeepSeek through its OpenAI-compatible API, in JSON output mode."""
+
+    PROVIDER = "deepseek"
+    KEY_ENV = "DEEPSEEK_API_KEY"
+    BASE_URL = "https://api.deepseek.com"
+
+    def __init__(self):
+        super().__init__(os.environ.get("NAVIGATOR_MODEL", "deepseek-flash"))
+        thinking = os.environ.get("NAVIGATOR_THINKING", "").lower()
+        self.extra_body = {"thinking": {"type": thinking}} if thinking in ("enabled", "disabled") else None
+
+    def _request(self, messages, max_tokens, schema, effort) -> dict:
+        return {"response_format": {"type": "json_object"}, "max_tokens": max_tokens,
+                "extra_body": self.extra_body}
+
+
+class OpenAIJSON(_ChatJSON):
+    """OpenAI (default gpt-6-luna, the cheapest current model) with Structured
+    Outputs: the API itself holds the answer to the JSON schema, and the local
+    check stays as a second line. Reasoning effort defaults to low, which keeps
+    answers fast and cheap; OPENAI_REASONING_EFFORT overrides it."""
+
+    PROVIDER = "openai"
+    KEY_ENV = "OPENAI_API_KEY"
+
+    def __init__(self):
+        super().__init__(os.environ.get("OPENAI_MODEL", "gpt-6-luna"))
+        self.reasoning = os.environ.get("OPENAI_REASONING_EFFORT", "low").lower()
+        self.strict = True
+
+    def _request(self, messages, max_tokens, schema, effort) -> dict:
+        params = {"max_completion_tokens": max_tokens}
+        if self.reasoning in ("none", "minimal", "low", "medium", "high", "xhigh", "max"):
+            params["reasoning_effort"] = self.reasoning
+        if self.strict:
+            params["response_format"] = {"type": "json_schema", "json_schema": {
+                "name": "answer", "schema": schema, "strict": True}}
+        else:
+            params["response_format"] = {"type": "json_object"}
+        return params
+
+    def _call(self, messages, max_tokens, schema, effort):
+        try:
+            return super()._call(messages, max_tokens, schema, effort)
+        except LLMError as err:
+            # A model or schema the strict mode does not accept: fall back to
+            # plain JSON mode, which the local check and retry still guard.
+            if self.strict and "rejected" in str(err) and "schema" in str(err).lower():
+                self.strict = False
+                return super()._call(messages, max_tokens, schema, effort)
+            raise
 
 
 class ClaudeJSON:

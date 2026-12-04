@@ -7,7 +7,7 @@
     {{ eyebrow(_("About this prototype")) }}
     <h1>{{ _("How it works") }}</h1>
     <p>{{ _("A working prototype that turns a university's published AI guidelines into tools for teachers and students.") }}</p>
-    <div class="hero-tags"><span class="tag">Flask</span><span class="tag">{{ _("DeepSeek or Claude") }}</span><span class="tag">{{ _("Schema-checked JSON") }}</span><span class="tag">{{ _("Privacy filter") }}</span><span class="tag">{{ _("English and Finnish") }}</span></div>
+    <div class="hero-tags"><span class="tag">Flask</span><span class="tag">{{ _("DeepSeek, OpenAI or Claude") }}</span><span class="tag">{{ _("Schema-checked JSON") }}</span><span class="tag">{{ _("Privacy filter") }}</span><span class="tag">{{ _("English and Finnish") }}</span></div>
   </div>
 </header>
 
@@ -91,7 +91,7 @@
     </div></div>
     <div class="card"><div class="card-body">
       <div class="section-title">{{ _("Engine") }}</div>
-      <p class="muted" style="font-size:13.5px">{% if live %}{{ _("Live: {model} ({how}).", model=engine_label, how=_("DeepSeek API, JSON mode with schema validation") if provider == "deepseek" else _("Claude API, structured output")) }}{% else %}{{ _("Demo mode: rule-based engine. Set DEEPSEEK_API_KEY or ANTHROPIC_API_KEY and restart to use a live model.") }}{% endif %}</p>
+      <p class="muted" style="font-size:13.5px">{% if live %}{{ _("Live: {model} ({how}).", model=engine_label, how={"deepseek": _("DeepSeek API, JSON mode with schema validation"), "openai": _("OpenAI API, structured outputs")}.get(provider, _("Claude API, structured output"))) }}{% else %}{{ _("Demo mode: rule-based engine. Set DEEPSEEK_API_KEY, OPENAI_API_KEY or ANTHROPIC_API_KEY and restart to use a live model.") }}{% endif %}</p>
     </div></div>
     <div class="card"><div class="card-body">
       <div class="section-title">{{ _("Language") }}</div>

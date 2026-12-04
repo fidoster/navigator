@@ -62,10 +62,10 @@ def test_pages_in_finnish(client, path):
     assert "Assignment check" not in visible
 
 
-def test_default_is_english_and_browser_preference_counts(client):
-    assert '<html lang="en">' in client.get("/teacher").get_data(as_text=True)
-    html = client.get("/teacher", headers={"Accept-Language": "fi-FI,fi;q=0.9,en;q=0.5"}).get_data(as_text=True)
+def test_default_is_finnish_whatever_the_browser_says(client):
+    html = client.get("/teacher", headers={"Accept-Language": "en-US,en;q=0.9"}).get_data(as_text=True)
     assert '<html lang="fi">' in html
+    assert '<html lang="en">' in client.get("/teacher?lang=en").get_data(as_text=True)
 
 
 def test_switch_sets_cookie_and_returns_to_page(client):

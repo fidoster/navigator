@@ -65,13 +65,12 @@ def create_app(navigator: Navigator | None = None) -> Flask:
 
     # Language ----------------------------------------------------------------
     # Order: X-Lang header (sent by the page scripts), ?lang= in the address,
-    # the "lang" cookie set by the EN | FI switch, then the browser's own
-    # preference. A ?lang= link also stores the choice, so it can be shared.
+    # the "lang" cookie set by the EN | FI switch, then Finnish as the default.
+    # A ?lang= link also stores the choice, so it can be shared.
     def detect_lang() -> str:
         return (i18n.normalize(request.headers.get("X-Lang"))
                 or i18n.normalize(request.args.get("lang"))
                 or i18n.normalize(request.cookies.get("lang"))
-                or request.accept_languages.best_match(i18n.LANGS)
                 or i18n.DEFAULT_LANG)
 
     @app.before_request
@@ -88,7 +87,7 @@ def create_app(navigator: Navigator | None = None) -> Flask:
         chosen = i18n.normalize(request.args.get("lang"))
         if chosen and chosen != request.cookies.get("lang"):
             response.set_cookie("lang", chosen, max_age=365 * 24 * 3600, samesite="Lax")
-        response.vary.update(("Cookie", "Accept-Language"))
+        response.vary.add("Cookie")
         return response
 
     def set_lang_route(code):

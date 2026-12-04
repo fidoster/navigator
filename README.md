@@ -38,14 +38,14 @@ Without an API key the app starts in **demo mode**: a rule-based engine returns 
 Other commands:
 
 ```bash
-pytest                                   # 50 tests, no key needed, no network calls
+pytest                                   # 55 tests, no key needed, no network calls
 python scripts/run_eval.py --runs 3      # evaluation from the command line, saves the results
 python scripts/take_screenshots.py       # regenerate the screenshots (app must be running)
 ```
 
 ## English and Finnish
 
-Every screen works in English and Finnish. The EN | FI switch sits in the sidebar (and in the top bar on phones) and stores the choice in a cookie. A first visit follows the browser's language, and a link with `?lang=fi` opens the Finnish version directly, for example `https://your-app.vercel.app/?lang=fi`.
+Every screen works in English and Finnish. The EN | FI switch sits in the sidebar (and in the top bar on phones) and stores the choice in a cookie. Finnish is the default for a first visit; a link with `?lang=en` opens the English version directly, for example `https://your-app.vercel.app/?lang=en`.
 
 The language also reaches the answers. In Finnish the model writes its explanations, examples, declarations and persona feedback in Finnish, while the colour and verdict values stay fixed English codes so the schema check still applies. The demo engine has Finnish versions of all its texts and recognises Finnish keywords such as *kypsyysnäyte* and *kielioppi*. The evaluation's 16 test tasks stay in English.
 
@@ -53,14 +53,15 @@ All interface text lives in `navigator/i18n.py`, keyed by the English wording. `
 
 ## Model providers
 
-The app supports two providers and picks one from the keys it finds:
+The app supports three providers and picks one from the keys it finds:
 
 | Provider | Key | Default model | How the JSON shape is enforced |
 |---|---|---|---|
 | DeepSeek | `DEEPSEEK_API_KEY` | `deepseek-flash` | JSON mode, then a local schema check; one automatic retry that tells the model what was wrong |
+| OpenAI | `OPENAI_API_KEY` | `gpt-6-luna` (change with `OPENAI_MODEL`) | Structured Outputs with the JSON schema, plus the same local check; falls back to JSON mode if a model rejects the schema |
 | Anthropic | `ANTHROPIC_API_KEY` | `claude-opus-5-5` | Structured output with the JSON schema, plus the same local check |
 
-If both keys are set, DeepSeek is used unless `NAVIGATOR_PROVIDER=anthropic`. All options are listed in `.env.example`.
+With several keys the order is DeepSeek, OpenAI, Anthropic; `NAVIGATOR_PROVIDER=openai` (or `deepseek`, `anthropic`) picks one explicitly. `gpt-6-luna` is OpenAI's cheapest current GPT model ($0.10 input and $0.50 output per million tokens in December 2026, half the price of `gpt-5.6-luna`), and the app runs it with low reasoning effort to keep answers fast. All options are listed in `.env.example`.
 
 ## Deploying on Vercel
 
@@ -69,7 +70,7 @@ The app runs on Vercel's Python runtime without extra configuration: Vercel find
 1. Push the folder to a GitHub repository. `.env` is git-ignored, so the key stays on your machine.
 2. In Vercel, choose **Add New → Project** and import the repository.
 3. Under **Settings → Environment Variables**, add:
-   - `DEEPSEEK_API_KEY`: your key
+   - `DEEPSEEK_API_KEY` or `OPENAI_API_KEY`: your key (with both, add `NAVIGATOR_PROVIDER=openai` to use OpenAI)
    - `NAVIGATOR_ACCESS_CODE`: any passphrase, for example `navigator-2026`
 4. Deploy, then share the link with the code attached: `https://your-app.vercel.app/?code=navigator-2026`
 

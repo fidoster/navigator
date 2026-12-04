@@ -10,7 +10,7 @@ from .personas import PERSONAS
 from .policy import CATEGORIES, POLICY_NOTE
 
 LANGS = ("en", "fi")
-DEFAULT_LANG = "en"
+DEFAULT_LANG = "fi"
 
 
 def normalize(code) -> str | None:
@@ -206,7 +206,7 @@ FI = {
     "About this prototype": "Tietoa prototyypistä",
     "A working prototype that turns a university's published AI guidelines into tools for teachers and students.":
         "Toimiva prototyyppi, joka muuttaa korkeakoulun julkaisemat tekoälyohjeet työkaluiksi opettajille ja opiskelijoille.",
-    "DeepSeek or Claude": "DeepSeek tai Claude",
+    "DeepSeek, OpenAI or Claude": "DeepSeek, OpenAI tai Claude",
     "Schema-checked JSON": "Skeematarkistettu JSON",
     "Privacy filter": "Tietosuojasuodatin",
     "The problem": "Ongelma",
@@ -265,8 +265,9 @@ FI = {
     "Live: {model} ({how}).": "Käytössä: {model} ({how}).",
     "DeepSeek API, JSON mode with schema validation": "DeepSeek API, JSON-tila ja skeematarkistus",
     "Claude API, structured output": "Claude API, rakenteinen vastaus",
-    "Demo mode: rule-based engine. Set DEEPSEEK_API_KEY or ANTHROPIC_API_KEY and restart to use a live model.":
-        "Demotila: sääntöpohjainen moottori. Aseta DEEPSEEK_API_KEY tai ANTHROPIC_API_KEY ja käynnistä "
+    "OpenAI API, structured outputs": "OpenAI API, rakenteiset vastaukset",
+    "Demo mode: rule-based engine. Set DEEPSEEK_API_KEY, OPENAI_API_KEY or ANTHROPIC_API_KEY and restart to use a live model.":
+        "Demotila: sääntöpohjainen moottori. Aseta DEEPSEEK_API_KEY, OPENAI_API_KEY tai ANTHROPIC_API_KEY ja käynnistä "
         "sovellus uudelleen, niin vastaukset tulevat kielimallilta.",
     "The interface and the answers are available in English and Finnish. Switch with EN / FI in the menu.":
         "Käyttöliittymä ja vastaukset ovat englanniksi ja suomeksi. Vaihda kieli valikon EN / FI -painikkeista.",
@@ -287,6 +288,7 @@ FI = {
     "the instructions": "ohjeteksti",
     "The API key was rejected. Check DEEPSEEK_API_KEY.": "API-avain hylättiin. Tarkista DEEPSEEK_API_KEY.",
     "The API key was rejected. Check ANTHROPIC_API_KEY.": "API-avain hylättiin. Tarkista ANTHROPIC_API_KEY.",
+    "The API key was rejected. Check OPENAI_API_KEY.": "API-avain hylättiin. Tarkista OPENAI_API_KEY.",
     "The API key does not have access to this model.": "API-avaimella ei ole pääsyä tähän malliin.",
     "The AI service is busy right now. Try again in a minute.":
         "Tekoälypalvelu on juuri nyt ruuhkautunut. Yritä uudelleen minuutin päästä.",
